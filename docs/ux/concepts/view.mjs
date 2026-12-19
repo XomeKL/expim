@@ -1,8 +1,9 @@
 import { seed, calculate } from "./model.mjs";
 const key = "expim.concepts.1";
 const variant = new URLSearchParams(location.search).get("v");
-const v = ["a", "b", "c"].includes(variant) ? variant : "a";
-document.body.className = v;
+const v = ["a", "b", "c", "plus"].includes(variant) ? variant : "a";
+const plus = v === "plus";
+document.body.className = plus ? "c plus" : v;
 const path = [
   "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   "M3 20V10h4v10z M10 20V4h4v16z M17 20v-7h4v7z",
@@ -24,6 +25,7 @@ const title = {
   a: "Финансовый обзор",
   b: "Обзор продаж",
   c: "Управленческий отчёт",
+  plus: "Финансы и склад",
 }[v];
 document.title = "EXPIM · " + title;
 $("title").textContent = title;
@@ -177,6 +179,10 @@ function draw() {
     distribution.forEach(
       (p, i) => (p[2] = ["#5946eb", "#f0925f", "#52bcb3"][i]),
     );
+  if (plus)
+    distribution.forEach(
+      (p, i) => (p[2] = ["#2667ab", "#e6a544", "#008776"][i]),
+    );
   const split = [
     ["Комиссия", sum(sales, "fee"), "#2768c0"],
     ["Логистика", sum(sales, "shipping"), "#00a496"],
@@ -203,11 +209,13 @@ function draw() {
  }</section>`;
   const ring =
     rev && profit >= 0
-      ? `<div class="ring" style="background:conic-gradient(#216551 0 ${(100 * cost) / rev}%,#dc9e53 0 ${(100 * (cost + exp)) / rev}%,#b3d675 0)"><div><small>Выручка</small><b>${money(rev)}</b></div></div>`
+      ? `<div class="ring" style="background:conic-gradient(${distribution[0][2]} 0 ${(100 * cost) / rev}%,${distribution[1][2]} 0 ${(100 * (cost + exp)) / rev}%,${distribution[2][2]} 0)"><div><small>Выручка</small><b>${money(rev)}</b></div></div>`
       : "";
   const a = `<div class="hero"><section class="forest">${total}<div class="rule"></div><div class="line">Выручка <b>${money(rev)}</b></div><div class="line">Себестоимость и расходы <b>${money(cost + exp)}</b></div></section><section><h2>Распределение выручки</h2><div class="mix">${ring}<div>${detail(distribution, rev)}</div></div></section></div>`;
-  const b = `<section class="strip">${total + revenue + fees + balance}</section><div class="hero"><section><div class="line"><h2>Накоплено по дням продаж</h2><select id="metric" aria-label="Показатель"><option value="profit">Прибыль</option><option value="amount">Выручка</option></select></div>${graph(sales)}</section><section><h2>Распределение выручки</h2><div class="bar">${profit >= 0 ? distribution.map(([, n, c]) => `<i style="flex:${n};background:${c}"></i>`).join("") : ""}</div>${detail(distribution, rev)}</section></div>`;
-  const c = `<section class="strip">${revenue + costCard + fees + total + balance}</section><div class="hero"><section><h2>Доля расходов в выручке</h2>${[
+  const chart = `<section><div class="line"><h2>Накоплено по дням продаж</h2><select id="metric" aria-label="Показатель"><option value="profit">Прибыль</option><option value="amount">Выручка</option></select></div>${graph(sales)}</section>`;
+  const b = `<section class="strip">${total + revenue + fees + balance}</section><div class="hero">${chart}<section><h2>Распределение выручки</h2><div class="bar">${profit >= 0 ? distribution.map(([, n, c]) => `<i style="flex:${n};background:${c}"></i>`).join("") : ""}</div>${detail(distribution, rev)}</section></div>`;
+  const strip = `<section class="strip">${revenue + costCard + fees + total + balance}</section>`;
+  const costs = `<div class="hero"><section><h2>Доля расходов в выручке</h2>${[
     "Ozon",
     "WB",
   ]
@@ -220,7 +228,28 @@ function draw() {
     .join(
       "",
     )}</section><section><h2>Состав расходов · ${money(exp)}</h2>${detail(split, exp)}</section></div>`;
-  $("out").innerHTML = { a, b, c }[v] + comparison + inventory + journalView;
+  const c = strip + costs;
+  const charts = `<div class="hero charts">${chart}<section><h2>Распределение выручки</h2><div class="mix">${ring}<div>${detail(distribution, rev)}</div></div></section></div>`;
+  $("out").innerHTML =
+    (plus ? strip + charts + comparison + costs : { a, b, c }[v] + comparison) +
+    inventory +
+    journalView;
+  if (plus) {
+    for (const table of document.querySelectorAll("#compare table")) {
+      const cells = Array.from(table.querySelectorAll("tbody td:nth-child(4)"));
+      const amounts = cells.map((cell) =>
+        Number(cell.textContent.replace(/[^0-9-]/g, "")),
+      );
+      const scale = Math.max(1, ...amounts.map(Math.abs));
+      cells.forEach((cell, i) => {
+        cell.style.setProperty(
+          "--amount",
+          (Math.abs(amounts[i]) / scale) * 100 + "%",
+        );
+        cell.className = amounts[i] < 0 ? "loss" : "gain";
+      });
+    }
+  }
   if ($("metric")) {
     $("metric").value = metric;
     $("metric").onchange = (e) => {
