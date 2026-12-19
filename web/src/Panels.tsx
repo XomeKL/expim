@@ -151,6 +151,64 @@ export function Drawer({
     </Modal>
   );
 }
+export function McpDialog({ close }: { close: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const config = JSON.stringify(
+    {
+      mcpServers: {
+        expim: {
+          command: "node",
+          args: ["/ПУТЬ_К_РЕПО/expim/mcp.mjs"],
+        },
+      },
+    },
+    null,
+    2,
+  );
+  const tools: [string, string][] = [
+    ["get_report", "Сводка: выручка, FIFO, расходы, прибыль, остатки"],
+    ["list_operations", "Журнал с фильтрами и пагинацией"],
+    ["explain_sale", "Расшифровка продажи до партий и расходов"],
+    ["preview_operation", "Предпросмотр эффекта без записи в БД"],
+  ];
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(config);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  }
+  return (
+    <Modal title="MCP для ИИ-ассистентов" close={close}>
+      <p className="mb-3 leading-relaxed">
+        Локальный <b>read-only</b> stdio-сервер для Codex, Cursor, Claude
+        Desktop и Antigravity. Запись операций через ИИ отключена.
+      </p>
+      <div className="bg-slate-50 rounded-lg p-3 mb-4 text-[12px] space-y-1.5">
+        {tools.map(([name, desc]) => (
+          <div key={name} className="flex gap-2 items-baseline">
+            <code className="font-semibold text-brand shrink-0">{name}</code>
+            <span className="text-slate-600">— {desc}</span>
+          </div>
+        ))}
+      </div>
+      <div className="line mb-1.5">
+        <small>Подключение (stdio, копия задания в памяти)</small>
+        <button type="button" className="link text-[12px]" onClick={copy}>
+          {copied ? "Скопировано" : "Копировать JSON"}
+        </button>
+      </div>
+      <pre className="bg-slate-900 text-slate-100 rounded-lg p-3 text-[12px] overflow-x-auto leading-relaxed">
+        {config}
+      </pre>
+      <small className="block mt-3 leading-relaxed">
+        Для чтения файла SQLite добавьте{" "}
+        <code>&quot;--database&quot;, &quot;/путь/к/react-task.sqlite&quot;</code>
+        . Удалённый HTTP/SSE-доступ с авторизацией — отдельный этап.
+      </small>
+    </Modal>
+  );
+}
 export function Operation({
   day,
   rows,

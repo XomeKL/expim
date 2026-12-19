@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { series, shiftDay } from "../../shared/periods.mjs";
-import { date, money, pct, sum, type Report, type Row } from "./model";
+import { date, getChannelStyle, money, pct, sum, type Report, type Row } from "./model";
 import { Breakdown } from "./Panels";
 function axis(n: number) {
   const unit = Math.abs(n) >= 1e6 ? 1e6 : Math.abs(n) >= 1000 ? 1000 : 1;
@@ -261,16 +261,20 @@ export function Rates({ sales }: { sales: Row[] }) {
       {["Ozon", "WB"].map((k) => {
         const a = sales.filter((r) => r.market === k),
           e = sum(a, "expenses"),
-          r = sum(a, "amount");
+          r = sum(a, "amount"),
+          style = getChannelStyle(k);
         return (
           <div key={k} className="flex items-center gap-3 mt-5">
-            <b className="w-12">{k}</b>
-            <div className="h-2 flex-1 bg-slate-100">
+            <b className="w-12" style={{ color: style.text }}>
+              {style.label}
+            </b>
+            <div className="h-2 flex-1 bg-slate-100 rounded-full overflow-hidden">
               <div
-                className={
-                  k === "WB" ? "h-full bg-teal-600" : "h-full bg-brand"
-                }
-                style={{ width: (r ? Math.min(100, (e / r) * 100) : 0) + "%" }}
+                className="h-full rounded-full"
+                style={{
+                  width: (r ? Math.min(100, (e / r) * 100) : 0) + "%",
+                  background: style.bar,
+                }}
               />
             </div>
             <b className="w-16 text-right">{pct(e, r)}</b>
@@ -434,8 +438,8 @@ export function Journal({
             <span>
               {date(r.day)} <small>№{r.id}</small>
             </span>
-            <b className={r.market === "WB" ? "text-purple-700" : "text-brand"}>
-              {r.market || "Приход"}
+            <b style={{ color: getChannelStyle(r.market).text }}>
+              {getChannelStyle(r.market).label}
             </b>
             <span>Товар {r.sku}</span>
             <span>{r.qty} шт.</span>

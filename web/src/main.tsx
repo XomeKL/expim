@@ -8,10 +8,11 @@ import {
   ChartColumn,
   LayoutGrid,
   Plus,
+  Plug,
   SlidersHorizontal,
 } from "lucide-react";
 import { Grid, base, restore, orderKey } from "./Layout";
-import { Drawer, Operation, Modal } from "./Panels";
+import { Drawer, Operation, McpDialog, Modal } from "./Panels";
 import { Journal, Compare, Mix, Rates, Trend } from "./Analytics";
 import {
   request,
@@ -42,7 +43,8 @@ function App() {
     [notice, notify] = useState("");
   const [f, set] = useState<Filter>({ from: "", to: "", sku: "", market: "" });
   const [focus, select] = useState(""),
-    [popup, open] = useState<Metric | "new" | "reset" | null>(null);
+    [popup, open] = useState<Metric | "new" | "reset" | "mcp" | null>(null);
+  const [loading, setLoading] = useState(false);
   const [edit, editing] = useState(false),
     [order, layout] = useState(restore);
   const [tourStep, setTourStep] = useState<number | null>(null);
@@ -80,6 +82,7 @@ function App() {
   }
   useEffect(() => {
     let alive = true;
+    setLoading(true);
     request(dataset)
       .then((data) => {
         if (alive) {
@@ -89,6 +92,9 @@ function App() {
       })
       .catch((e) => {
         if (alive) fail(e.message);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
       });
     return () => {
       alive = false;
@@ -223,12 +229,18 @@ function App() {
             );
           })}
         </div>
-        <button className="reset" onClick={() => open("reset")}>
-          Сбросить демо
-        </button>
+        <div className="nav-bottom">
+          <button className="mcp-btn" onClick={() => open("mcp")}>
+            <Plug size={15} />
+            MCP для ИИ
+          </button>
+          <button className="reset" onClick={() => open("reset")}>
+            Сбросить демо
+          </button>
+        </div>
         <span className="caption">Управленческий учёт</span>
       </nav>
-      <main id="top">
+      <main id="top" className={loading ? "opacity-75 transition-opacity" : ""}>
         <header className="line">
           <div className="mr-auto">
             <small>
@@ -255,7 +267,7 @@ function App() {
               }}
             >
               <SlidersHorizontal size={16} />
-              Настроить
+              Настроить вид
             </button>
           )}
           <button
@@ -311,7 +323,6 @@ function App() {
                 aria-pressed={dataset === d}
                 onClick={() => {
                   if (d !== dataset) {
-                    load([]);
                     choose(d);
                     history.replaceState(null, "", "?data=" + d);
                   }
@@ -413,6 +424,8 @@ function App() {
           save={save}
           close={close}
         />
+      ) : popup === "mcp" ? (
+        <McpDialog close={close} />
       ) : popup === "reset" ? (
         <Modal title="Сбросить демо?" close={close}>
           <p>Добавленные операции текущего набора будут удалены.</p>

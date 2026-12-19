@@ -112,8 +112,12 @@
     background: #21435a;
     box-shadow: inset 3px 0 #76deca;
   }
-  nav .reset {
-    @apply bg-transparent mt-auto border-white/20 hover:bg-white/10;
+  .nav-bottom {
+    @apply mt-auto flex flex-col gap-2;
+  }
+  nav .reset,
+  nav .mcp-btn {
+    @apply bg-transparent border-white/20 hover:bg-white/10 text-slate-100;
   }
   .caption {
     @apply text-xs text-center text-slate-300;
@@ -235,8 +239,10 @@
   .caption {
     display: none;
   }
-  .navlinks {
+  .navlinks,
+  .nav-bottom {
     flex-direction: row;
+    margin-top: 0;
   }
   main {
     margin: 0;

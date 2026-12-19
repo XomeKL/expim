@@ -15,6 +15,20 @@ export const labels = {
   profit: "Прибыль",
   stock: "В запасах",
 };
+export interface ChannelStyle {
+  label: string;
+  bar: string;
+  text: string;
+}
+export const CHANNEL_STYLES: Record<"" | "Ozon" | "WB", ChannelStyle> = {
+  Ozon: { label: "Ozon", bar: "#005BFF", text: "#0050DB" },
+  WB: { label: "WB", bar: "#CB11AB", text: "#A30D89" },
+  "": { label: "Приход", bar: "#047965", text: "#047965" },
+};
+export function getChannelStyle(market: string): ChannelStyle {
+  if (market === "Ozon" || market === "WB") return CHANNEL_STYLES[market];
+  return CHANNEL_STYLES[""];
+}
 export async function request(
   dataset: Dataset,
   entry?: Entry | "reset",
