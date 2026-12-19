@@ -145,6 +145,8 @@ function App() {
       : { from: "0000-01-01", to: "9999-12-31", sku: "", market: "" };
   const report = summarize(displayRows, displayFilter);
   const { sales, lots, totals: t } = report;
+  const visibleFrom = tourStep === null ? f.from : displayRows[0].day;
+  const visibleTo = tourStep === null ? f.to : displayRows.at(-1)!.day;
   const notes = {
     amount: sum(sales, "qty") + " шт. продано",
     cost: "Метод FIFO",
@@ -230,7 +232,7 @@ function App() {
         <header className="line">
           <div className="mr-auto">
             <small>
-              {date(f.from)} — {date(f.to)}
+              {date(visibleFrom)} — {date(visibleTo)}
             </small>
             <h1>Финансы и склад</h1>
           </div>
@@ -374,10 +376,10 @@ function App() {
             >
               <div>
                 <h2>Общий склад</h2>
-                <small>На {date(f.to)} · по закупке</small>
+                <small>На {date(visibleTo)} · по закупке</small>
               </div>
               {["А", "Б"]
-                .filter((k) => !f.sku || k === f.sku)
+                .filter((k) => !displayFilter.sku || k === displayFilter.sku)
                 .map((k) => {
                   const batch = lots.filter((r) => r.sku === k);
                   return (

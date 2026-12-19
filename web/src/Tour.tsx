@@ -1,7 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CirclePlay, MousePointer2 } from "lucide-react";
 import { Operation } from "./Panels";
-import { money, type Entry, type Row, type previewOperation } from "./model";
+import {
+  money,
+  seed,
+  type Entry,
+  type Row,
+  type previewOperation,
+} from "./model";
 
 const steps = [
   {
@@ -195,6 +201,9 @@ export function Tour({
                 }}
               />
             )}
+            {step === 3 && result.changes.length === 0 && (
+              <p>Себестоимость существующих продаж не изменилась.</p>
+            )}
             {step === 3 &&
               result.changes.map((c) => (
                 <p key={c.id}>
@@ -215,7 +224,21 @@ export function Tour({
               {step > 0 && (
                 <button onClick={() => setStep(step - 1)}>Назад</button>
               )}
-              {step === 4 && <button onClick={() => setStep(0)}>Заново</button>}
+              {step === 4 && (
+                <button
+                  onClick={() => {
+                    apply({
+                      ...seed[0],
+                      day: "2026-12-02",
+                      qty: 2,
+                      price: 700,
+                    });
+                    setStep(0);
+                  }}
+                >
+                  Заново
+                </button>
+              )}
               {step === 2 && (
                 <button className="primary" type="submit" form="tour-operation">
                   Пересчитать в демо
@@ -226,11 +249,7 @@ export function Tour({
                   className="primary"
                   onClick={() => (step === 4 ? finish() : setStep(step + 1))}
                 >
-                  {step === 4
-                    ? "Завершить"
-                    : step === 2
-                      ? "Пересчитать"
-                      : "Далее"}
+                  {step === 4 ? "Завершить" : "Далее"}
                 </button>
               )}
             </div>
