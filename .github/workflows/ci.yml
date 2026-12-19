@@ -17,6 +17,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --check server.mjs
-      - run: node --check ledger.mjs
-      - run: node --test
+      - run: node scripts/verify.mjs
