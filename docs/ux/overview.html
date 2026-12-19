@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXPIM — Финансовый обзор</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#182f2c;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main,nav{max-width:1160px;margin:auto;padding:0 28px}nav,header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:74px;border-bottom:1px solid #d5ded9}strong{font-size:20px;letter-spacing:2px;display:flex;align-items:center;gap:10px}
+small,footer{font-size:13px;color:#516865}header{margin:28px 0 20px}h1,h2,p{margin:0}h1{font-size:31px;letter-spacing:-1px}h2{font-size:19px;letter-spacing:-.4px}
+section,dialog{background:white;border:1px solid #dde4de;border-radius:20px;padding:24px;min-width:0}
+.hero{background:#103d36;color:#fff;display:grid;grid-template-columns:37% 1fr;padding:30px 34px;align-items:center;gap:24px}
+.hero small{color:#d0e7dc}.number{font-size:clamp(38px,5vw,62px);letter-spacing:-2px;line-height:1.28;font-weight:600}
+mark{background:#cbf59a;color:#153a2b;border-radius:7px;display:inline-block;padding:3px 8px;font-size:14px;margin:6px 0}
+.track{display:flex;gap:3px;height:16px;overflow:hidden;border-radius:6px;margin:13px 0}
+.track i:nth-child(1){background:#85c3bc;flex:4000}.track i:nth-child(2){background:#ffc88e;flex:1290}.track i:nth-child(3){background:#cbf59a;flex:1610}
+.key{display:flex;justify-content:space-between;gap:6px}.key b{display:block;font-size:20px}.key small:before{content:"";display:inline-block;width:8px;height:8px;background:#85c3bc;margin-right:5px;border-radius:50%}.key div:nth-child(2) small:before{background:#ffc88e}.key div:last-child small:before{background:#cbf59a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+table{width:100%;border-collapse:collapse;text-align:right;margin:14px 0}
+td,th{padding:14px 0;border-bottom:1px solid #e6ebe7;white-space:nowrap}th:first-child{text-align:left}thead th{font-size:13px;font-weight:450;color:#516865}
+button,summary{font:inherit;color:#066654;font-weight:620;cursor:pointer;background:transparent;padding:0;border:0}button:hover,summary:hover{text-decoration:underline}button:focus-visible,summary:focus-visible{outline:3px solid #c17b28;outline-offset:3px}
+.stock{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;align-items:center}.stock b{font-size:24px}.stock div+div{border-left:1px solid #dce5db;padding-left:22px}
+footer{padding:18px 0}dialog{width:min(510px,94vw);color:inherit}dialog::backdrop{background:#09252288}details{border-top:1px solid #dce5db;margin-top:18px;padding-top:16px}dialog p{margin:12px 0}dialog .row{margin-bottom:16px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.stock{grid-template-columns:1fr 1fr}.stock div:first-child{grid-column:1/-1}.stock div+div{border:0;padding:0}}
+@media(max-width:560px){main,nav{padding:0 13px}body{font-size:13px}section,.hero,dialog{padding:16px}header{margin:18px 0}h1{font-size:25px}small,thead th,.key small{font-size:11px}.key b{font-size:16px}.stock b{font-size:20px}.key small:before{display:none}.key{gap:4px}.stock{gap:10px}nav{height:58px}.hero{gap:12px}}
+</style>
+<nav><strong><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path fill="#116b54" d="M0 0H26L20 6H0ZM0 10H20L14 16H0ZM0 20H14L8 26H0Z"/></svg>EXPIM</strong><small>Макет · Данные задания</small></nav>
+<main><header><h1>Финансовый обзор</h1><span>1–7 декабря 2026 · Ozon и WB</span></header>
+<section class="hero"><div>Прибыль за период<div class="number">1 610 ₽</div><mark>23,33% выручки</mark><br><small>До налогов и общих расходов</small></div>
+<div><div class="row"><b>Выручка · 6 900 ₽</b><small>Продано 5 шт.</small></div>
+<div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="key"><div><small>Себестоимость</small><b>4 000 ₽</b></div><div><small>Расходы площадок</small><b>1 290 ₽</b></div><div><small>Прибыль</small><b>1 610 ₽</b></div></div></div></section>
+<div class="grid">
+<section><h2>Прибыль по товарам</h2><table aria-label="Прибыль по товарам"><thead><tr><th scope="col">Товар</th><th scope="col">Выручка</th><th scope="col">Прибыль</th><th scope="col">Маржа, %</th></tr></thead><tbody>
+<tr><th scope="row"><button data-id="a">А ↗</button></th><td>4 500 ₽</td><td><b>850 ₽</b></td><td>18,89%</td></tr>
+<tr><th scope="row"><button data-id="b">Б ↗</button></th><td>2 400 ₽</td><td><b>760 ₽</b></td><td>31,67%</td></tr></tbody></table>
+<small>Выберите товар, чтобы проверить прибыль по продажам.</small></section>
+<section><h2>Расходы площадок</h2><table aria-label="Расходы площадок"><thead><tr><th scope="col">Канал</th><th scope="col">Выручка</th><th scope="col">Расходы</th><th scope="col">% выручки</th></tr></thead><tbody>
+<tr><th scope="row"><button data-id="oz">Ozon ↗</button></th><td>5 400 ₽</td><td><b>990 ₽</b></td><td>18,33%</td></tr>
+<tr><th scope="row"><button data-id="wb">WB ↗</button></th><td>1 500 ₽</td><td><b>300 ₽</b></td><td>20,00%</td></tr></tbody></table>
+<small>Выберите площадку, чтобы увидеть состав расходов.</small></section></div>
+<section class="stock"><div><h2>Запасы на 7 декабря</h2><small>По закупочной цене · 4 шт.</small><br><b>2 800 ₽</b></div><div>Товар А · 1 шт.<br><b>1 000 ₽</b></div><div>Товар Б · 3 шт.<br><b>1 800 ₽</b></div></section>
+<footer>Доступны расшифровки по товарам и площадкам. Данные в этом макете не меняются.</footer>
+</main>
+<dialog aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="close">Закрыть</button></div><div id="body"></div></dialog>
+<template id="a"><p>Прибыль по двум продажам · <b>850 ₽</b></p>
+<details open><summary>5 декабря · Ozon · 650 ₽</summary><p>Две единицы по 1 500 ₽. Сначала списали самую раннюю партию (FIFO).</p>
+<p>1 декабря · 1 × 800 ₽<br>3 декабря · 1 × 1 000 ₽</p>
+<p>Комиссия 300 ₽ · логистика 100 ₽ · реклама 150 ₽</p><b>3 000 − 1 800 − 550 = 650 ₽</b></details>
+<details><summary>6 декабря · WB · 200 ₽</summary><p>Из партии 3 декабря · 1 × 1 000 ₽</p><p>Комиссия 150 ₽ · логистика 50 ₽ · реклама 100 ₽</p><b>1 500 − 1 000 − 300 = 200 ₽</b></details></template>
+<template id="b"><p>7 декабря · Ozon · 2 × 1 200 ₽</p><p>Из партии 4 декабря · 2 × 600 ₽</p><p>Комиссия 240 ₽ · логистика 120 ₽ · реклама 80 ₽</p><b>2 400 − 1 200 − 440 = 760 ₽</b></template>
+<template id="oz"><p>Комиссия 540 ₽ · логистика 220 ₽ · реклама 230 ₽</p><b>990 ₽ / 5 400 ₽ = 18,33%</b></template>
+<template id="wb"><p>Комиссия 150 ₽ · логистика 50 ₽ · реклама 100 ₽</p><b>300 ₽ / 1 500 ₽ = 20%</b></template>
+<script>
+const dialog=document.querySelector('dialog')
+document.getElementById('close').onclick=()=>dialog.close()
+for(const button of document.querySelectorAll('[data-id]')){
+  button.onclick=()=>{
+    const id=button.dataset.id
+    document.getElementById('heading').textContent={a:'Товар А',b:'Товар Б',oz:'Ozon',wb:'Wildberries'}[id]
+    document.getElementById('body').replaceChildren(document.getElementById(id).content.cloneNode(true))
+    dialog.showModal()
+  }
+}
+</script></html>
