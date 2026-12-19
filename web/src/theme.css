@@ -177,8 +177,12 @@
   .stat b {
     @apply text-[clamp(20px,1.9vw,32px)] font-semibold tracking-tight;
   }
-  .stats .touch-none {
-    margin: 8px auto 0 8px;
+  .stats .tile-tools {
+    padding: 10px 12px 0;
+    margin-bottom: 0;
+  }
+  .stats .tile-tools + .stat {
+    height: auto;
   }
   .blocks {
     @apply grid grid-cols-2 gap-4;
@@ -377,4 +381,59 @@
   color: #174e94;
   font-weight: 600;
   z-index: 1;
+}
+.filters select,
+form select {
+  appearance: none;
+  padding-inline: 12px 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23152d49' stroke-width='1.5'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+  background-size: 16px;
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.tour-stage {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #bdd6f7;
+  border-radius: 12px;
+  background: #f8fafc;
+  box-shadow: 0 0 0 4px #eff6ff;
+}
+.tour-stage > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  flex-wrap: wrap;
+}
+.tour-stage > div + div {
+  border-top: 1px solid var(--color-line);
+}
+.tour-stage section > div {
+  padding: 8px 0 0;
+}
+.tour-hint {
+  box-shadow: 0 0 0 4px #dceaff;
+  color: var(--color-brand);
+  border-color: #9bbef5;
+}
+dialog:has(.tour-stage)::backdrop {
+  background: #10273c99;
+}
+@media (max-width: 580px) {
+  .filters select {
+    padding-inline: 8px 26px;
+    background-position: right 7px center;
+  }
+  dialog:has(.tour-stage) > div {
+    padding: 16px;
+  }
+  .tour-stage {
+    padding: 10px;
+    font-size: 13px;
+  }
+  .stats .tile-tools button {
+    padding-inline: 6px;
+  }
 }

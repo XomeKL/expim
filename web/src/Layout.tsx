@@ -90,7 +90,7 @@ function Tile({
       }
     >
       {edit && (
-        <div className="flex items-center gap-1 mb-3">
+        <div className="tile-tools flex items-center gap-1 mb-3">
           <button
             className="touch-none cursor-grab mr-auto"
             ref={setActivatorNodeRef}

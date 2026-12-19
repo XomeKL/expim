@@ -1,3 +1,4 @@
+import { Tour } from "./Tour";
 import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -29,9 +30,9 @@ import {
 import "./theme.css";
 function App() {
   const [dataset, choose] = useState<Dataset>(
-    new URLSearchParams(location.search).get("data") === "task"
-      ? "task"
-      : "demo",
+    new URLSearchParams(location.search).get("data") === "demo"
+      ? "demo"
+      : "task",
   );
   const [rows, load] = useState<Row[]>([]),
     [error, fail] = useState(""),
@@ -210,6 +211,7 @@ function App() {
             </small>
             <h1>Финансы и склад</h1>
           </div>
+          {!edit && <Tour />}
           {!edit && (
             <button
               disabled={!valid}
