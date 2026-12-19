@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>EXPIM</title>
+  <link rel="stylesheet" href="style.css" />
+  <nav>
+    <a class="brand" href="#top"
+      ><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor">
+        <path d="M1 3h30l-7 7H1zm0 10h22l-7 7H1zm0 10h15l-7 7H1z" /></svg
+      >expim</a
+    >
+    <div id="navlinks"></div>
+    <div class="chooser" aria-label="Варианты дизайна">
+      <a href="?v=a">A</a><a href="?v=b">B</a><a href="?v=c">C</a>
+    </div>
+    <button id="reset" title="Сбросить демо">Сбросить демо</button>
+  </nav>
+  <main id="top">
+    <header class="line">
+      <div>
+        <small id="range"></small>
+        <h1 id="title"></h1>
+      </div>
+      <button id="create" class="primary">＋ Новая операция</button>
+    </header>
+    <div id="filters">
+      <div class="dates">
+        <input aria-label="Начало периода" type="date" id="start" />–<input
+          aria-label="Конец периода"
+          type="date"
+          id="end"
+        />
+      </div>
+      <select id="goods" aria-label="Товар">
+        <option value="">Все товары</option>
+        <option value="А">Товар А</option>
+        <option value="Б">Товар Б</option>
+      </select>
+      <select id="market" aria-label="Площадка">
+        <option value="">Все площадки</option>
+        <option>Ozon</option>
+        <option>WB</option>
+      </select>
+      <button id="all">Снять фильтры</button>
+    </div>
+    <div id="notice" role="status"></div>
+    <div id="out"></div>
+    <footer>
+      Данные примера · общий склад · без налогов и общехозяйственных расходов
+    </footer>
+  </main>
+  <dialog id="modal">
+    <form id="form">
+      <div class="line">
+        <h2>Новая операция</h2>
+        <button type="button" id="closeForm">Закрыть</button>
+      </div>
+      <div class="fields">
+        <label
+          >Операция<select name="market" id="kind">
+            <option value="">Поступление</option>
+            <option value="Ozon">Продажа · Ozon</option>
+            <option value="WB">Продажа · WB</option>
+          </select></label
+        >
+        <label>Дата<input type="date" required name="day" /></label
+        ><label
+          >Товар<select name="sku">
+            <option>А</option>
+            <option>Б</option>
+          </select></label
+        >
+        <label
+          >Количество, шт.<input
+            type="number"
+            min="1"
+            max="100000"
+            required
+            name="qty"
+            value="1"
+        /></label>
+        <label
+          >Цена за шт., ₽<input
+            type="number"
+            required
+            min="0"
+            max="10000000"
+            name="price"
+        /></label>
+        <label class="sale"
+          >Комиссия, ₽<input
+            type="number"
+            min="0"
+            required
+            name="fee"
+            value="0"
+        /></label>
+        <label class="sale"
+          >Логистика, ₽<input
+            type="number"
+            min="0"
+            required
+            name="shipping"
+            value="0"
+        /></label>
+        <label class="sale"
+          >Реклама, ₽<input type="number" min="0" required name="ads" value="0"
+        /></label>
+      </div>
+      <small
+        >Операция пересчитает все последующие списания FIFO. После сохранения
+        откроется полный период.</small
+      >
+      <p id="err" role="alert"></p>
+      <button class="primary" id="save">Сохранить и пересчитать</button>
+    </form>
+  </dialog>
+  <script type="module" src="view.mjs"></script>
+</html>
