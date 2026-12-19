@@ -52,7 +52,14 @@ V5 · C+ проверен в браузере на 375 и 1280 px без гор�
 
 ## 20 декабря · [I1–I5](specs/014-isolation-docker.md)
 
-`npm run verify` прошёл 19 из 19 тестов, `tsc --noEmit` и `vite build`. Добавлены режим изоляции сессий (`EXPIM_ISOLATE=1` с `HttpOnly; SameSite=Lax` cookie `expim_sid`, TTL 24 ч, LRU-лимит 100 сессий и 500 операций на сессию, защита от поддельного ID), эндпоинты `/health` и `/api/health`, конфигурация через `HOST`/`PORT`/`DATA_DIR`/`EXPIM_COOKIE_SECURE`, а также `Dockerfile`, `.dockerignore` и `docker-compose.yml` (без связи с LidAi). Сборка Docker-образа и реальная публикация на VPS локально не запускались.
+`npm run verify` прошёл 19 из 19 тестов, `tsc --noEmit` и `vite build`. Добавлены режим изоляции сессий (`EXPIM_ISOLATE=1` с `HttpOnly; SameSite=Lax` cookie `expim_sid`, TTL 24 ч, LRU-лимит 100 сессий и 500 операций на сессию, защита от поддельного ID), эндпоинты `/health` и `/api/health`, конфигурация через `HOST`/`PORT`/`DATA_DIR`/`EXPIM_COOKIE_SECURE`, а также `Dockerfile`, `.dockerignore`, `deploy/nginx.conf` и `docker-compose.yml` (без связи с LidAi).
+
+## 20 декабря · публикация на `expim.lidai.ru:8443` и UI-полировка
+
+- Let's Encrypt TLS (DNS-01, до `2027-03-19`), продление ручное — требуется повторить до истечения срока.
+- CI (`EXPIM checks`) собирает образ, публикует в GHCR и прогоняет smoke-test по digest; экшены обновлены до `v5` (убраны предупреждения о Node 20).
+- CD (`EXPIM deploy`, run `50556326125`) выкатил digest `sha256:7291bc5e299109469f0c7aa85bca8189be44424b780de631336916a97f88487b` в `/home/deploy/expim` (все 6 контейнеров LidAi без изменений). В `deploy.yml` добавлены `docker compose config -q`, проверка `--resolve` и точечная очистка старых образов `ghcr.io/xomekl/expim` (остаются текущий и предыдущий).
+- UI (`f2dac31`): единый реестр цветов `CHANNEL_STYLES` (Ozon `#005BFF`, WB `#CB11AB`, Приход `#047965`), модалка «MCP для ИИ» с копированием JSON, переименование «Настроить вид», плавное переключение наборов без мигания.
 
 
 ## 20 декабря · [U1–U4](specs/010-ux-review.md)

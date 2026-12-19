@@ -53,4 +53,8 @@
 
 ### 20 декабря · изоляция сессий и Docker
 
-После отправки MCP-коммита `164a767` в `origin/main` и пересборки расширенного архива добавлены [критерии I1–I5](specs/014-isolation-docker.md), изолированные сессии по cookie `expim_sid`, `/health`, `Dockerfile`, `.dockerignore` и `docker-compose.yml` для отдельного развёртывания без влияния на LidAi. [Результаты](results.md).
+После отправки MCP-коммита `164a767` в `origin/main` добавлены [критерии I1–I5](specs/014-isolation-docker.md), изолированные сессии по cookie `expim_sid`, `/health`, `Dockerfile`, `.dockerignore`, `deploy/nginx.conf` и `docker-compose.yml` для отдельного развёртывания без влияния на LidAi. [Результаты](results.md).
+
+### 20 декабря · публикация, UI-полировка и актуализация документации
+
+Настроен CI/CD в GitHub Actions (GHCR digest + smoke-test + деплой с откатом и точечной очисткой старых образов `ghcr.io/xomekl/expim`). Выпущен сертификат Let's Encrypt (DNS-01) и запущено живое демо `https://expim.lidai.ru:8443` без изменений у LidAi. В UI вынесены фирменные цвета каналов (`CHANNEL_STYLES`), добавлено окно «MCP для ИИ», переименована кнопка «Настроить вид», убрано мигание при переключении наборов. Обновлены `README.md`, `docs/results.md` и версии GitHub Actions (`v5`).
