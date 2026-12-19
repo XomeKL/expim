@@ -124,3 +124,7 @@ erDiagram
 ## Требования и решения
 
 [Критерии приёмки](docs/specs/001-ledger.md) · [Результаты проверок](docs/results.md) · [Выбор хранилища](docs/adr/0001-local-storage.md) · [Пересчёт FIFO](docs/adr/0002-fifo.md)
+
+## Product Discovery
+
+[Вопросы собственника, требования и риски](docs/product/discovery.md) · [Сценарий показа на 90 секунд](docs/product/demo.md)
