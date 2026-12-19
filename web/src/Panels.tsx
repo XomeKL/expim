@@ -156,25 +156,31 @@ export function Operation({
   rows,
   save,
   close,
+  initial,
+  embedded = false,
 }: {
   day: string;
   rows: Row[];
+  initial?: Entry;
+  embedded?: boolean;
   save: (item: Entry) => Promise<void>;
   close: () => void;
 }) {
-  const [form, set] = useState<Entry>({
-    day,
-    sku: "А",
-    qty: 1,
-    market: "",
-    price: 0,
-    shipping: 0,
-    fee: 0,
-    ads: 0,
-  });
+  const [form, set] = useState<Entry>(
+    initial ?? {
+      day,
+      sku: "А",
+      qty: 1,
+      market: "",
+      price: 0,
+      shipping: 0,
+      fee: 0,
+      ads: 0,
+    },
+  );
   const [error, setError] = useState("");
   const [busy, wait] = useState(false);
-  const [priceEntered, setPriceEntered] = useState(false);
+  const [priceEntered, setPriceEntered] = useState(!!initial);
   let preview: ReturnType<typeof previewOperation> | null = null;
   let previewError = "";
   try {
@@ -190,123 +196,131 @@ export function Operation({
     shipping: "Логистика, ₽",
     ads: "Реклама, ₽",
   };
-  return (
-    <Modal title="Новая операция" close={close}>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          wait(true);
-          try {
-            await save(form);
-            close();
-          } catch (err) {
-            setError((err as Error).message);
-            wait(false);
-          }
-        }}
-      >
-        <div className="grid grid-cols-2 gap-3">
-          <label>
-            Операция
-            <select
-              value={form.market}
-              onChange={(e) =>
-                set({
-                  ...form,
-                  market: e.target.value,
-                  ...(!e.target.value ? { fee: 0, shipping: 0, ads: 0 } : {}),
-                })
-              }
-            >
-              <option value="">Поступление</option>
-              <option value="Ozon">Продажа · Ozon</option>
-              <option value="WB">Продажа · WB</option>
-            </select>
-          </label>
-          <label>
-            Дата
-            <input
-              type="date"
-              required
-              value={form.day}
-              onChange={(e) => set({ ...form, day: e.target.value })}
-            />
-          </label>
-          <label>
-            Товар
-            <select
-              value={form.sku}
-              onChange={(e) => set({ ...form, sku: e.target.value })}
-            >
-              <option>А</option>
-              <option>Б</option>
-            </select>
-          </label>
-          {(Object.keys(fields) as (keyof typeof fields)[]).map(
-            (k) =>
-              (form.market || k === "qty" || k === "price") && (
-                <label key={k}>
-                  {fields[k]}
-                  <input
-                    type="number"
-                    required
-                    min={k === "qty" ? 1 : 0}
-                    max={k === "qty" ? 100000 : 10000000}
-                    defaultValue={k === "price" ? "" : form[k]}
-                    onChange={(e) => (
-                      k === "price" && setPriceEntered(e.target.value !== ""),
-                      set({ ...form, [k]: Number(e.target.value) })
-                    )}
-                  />
-                </label>
-              ),
-          )}
-        </div>
-        <p className="my-4 bg-slate-50 p-3">
-          {form.market ? "Выручка" : "Сумма закупки"}{" "}
-          {money(form.price * form.qty)}{" "}
-          {form.market &&
-            "· расходы " + money(form.shipping + form.fee + form.ads)}
-        </p>
-        <section className="bg-blue-50 rounded-lg p-3 my-3" aria-live="polite">
-          <b>Предварительный расчёт · весь журнал</b>
-          {preview ? (
-            <>
-              <p>
-                Прибыль {money(preview.before.totals.profit)} →{" "}
-                {money(preview.after.totals.profit)}
-              </p>
-              <p>
-                В запасах {money(preview.before.totals.stock)} →{" "}
-                {money(preview.after.totals.stock)}
-              </p>
-              {preview.changes.map((c) => (
-                <p key={c.id}>
-                  {date(c.day)} · {c.market} · себестоимость{" "}
-                  {money(c.beforeCost)} → {money(c.afterCost)}
-                </p>
-              ))}
-              {!preview.changes.length && (
-                <p>Себестоимость существующих продаж не меняется.</p>
-              )}
-            </>
-          ) : (
-            <p>{previewError}</p>
-          )}
-        </section>
-        <small>
-          После записи пересчитаются последующие продажи и откроется весь
-          период.
-        </small>
-        {error && (
-          <p role="alert" className="text-red-700">
-            {error}
-          </p>
+  const content = (
+    <form
+      id={embedded ? "tour-operation" : undefined}
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!preview || busy) return;
+        wait(true);
+        try {
+          await save(form);
+          if (!embedded) close();
+        } catch (err) {
+          setError((err as Error).message);
+          wait(false);
+        }
+      }}
+    >
+      <div className="grid grid-cols-2 gap-3">
+        <label>
+          Операция
+          <select
+            value={form.market}
+            onChange={(e) =>
+              set({
+                ...form,
+                market: e.target.value,
+                ...(!e.target.value ? { fee: 0, shipping: 0, ads: 0 } : {}),
+              })
+            }
+          >
+            <option value="">Поступление</option>
+            <option value="Ozon">Продажа · Ozon</option>
+            <option value="WB">Продажа · WB</option>
+          </select>
+        </label>
+        <label>
+          Дата
+          <input
+            type="date"
+            required
+            value={form.day}
+            onChange={(e) => set({ ...form, day: e.target.value })}
+          />
+        </label>
+        <label>
+          Товар
+          <select
+            value={form.sku}
+            onChange={(e) => set({ ...form, sku: e.target.value })}
+          >
+            <option>А</option>
+            <option>Б</option>
+          </select>
+        </label>
+        {(Object.keys(fields) as (keyof typeof fields)[]).map(
+          (k) =>
+            (form.market || k === "qty" || k === "price") && (
+              <label key={k}>
+                {fields[k]}
+                <input
+                  type="number"
+                  required
+                  min={k === "qty" ? 1 : 0}
+                  max={k === "qty" ? 100000 : 10000000}
+                  value={k === "price" && !priceEntered ? "" : form[k]}
+                  onChange={(e) => (
+                    k === "price" && setPriceEntered(e.target.value !== ""),
+                    set({ ...form, [k]: Number(e.target.value) })
+                  )}
+                />
+              </label>
+            ),
         )}
+      </div>
+      <p className="my-4 bg-slate-50 p-3">
+        {form.market ? "Выручка" : "Сумма закупки"}{" "}
+        {money(form.price * form.qty)}{" "}
+        {form.market &&
+          "· расходы " + money(form.shipping + form.fee + form.ads)}
+      </p>
+      <section className="bg-blue-50 rounded-lg p-3 my-3" aria-live="polite">
+        <b>Предварительный расчёт · весь журнал</b>
+        {preview ? (
+          <>
+            <p>
+              Прибыль {money(preview.before.totals.profit)} →{" "}
+              {money(preview.after.totals.profit)}
+            </p>
+            <p>
+              В запасах {money(preview.before.totals.stock)} →{" "}
+              {money(preview.after.totals.stock)}
+            </p>
+            {preview.changes.map((c) => (
+              <p key={c.id}>
+                {date(c.day)} · {c.market} · себестоимость {money(c.beforeCost)}{" "}
+                → {money(c.afterCost)}
+              </p>
+            ))}
+            {!preview.changes.length && (
+              <p>Себестоимость существующих продаж не меняется.</p>
+            )}
+          </>
+        ) : (
+          <p>{previewError}</p>
+        )}
+      </section>
+      <small>
+        После записи пересчитаются последующие продажи и откроется весь период.
+      </small>
+      {error && (
+        <p role="alert" className="text-red-700">
+          {error}
+        </p>
+      )}
+      {!embedded && (
         <button disabled={busy || !preview} className="primary mt-4">
           Сохранить и пересчитать
         </button>
-      </form>
+      )}
+    </form>
+  );
+  return embedded ? (
+    content
+  ) : (
+    <Modal title="Новая операция" close={close}>
+      {content}
     </Modal>
   );
 }

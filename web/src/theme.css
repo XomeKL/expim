@@ -500,3 +500,50 @@ dialog:has(.tour-stage)::backdrop {
     transition: none;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .tour-pointer {
+    animation: tour-pointer-pulse 1.8s ease-in-out infinite;
+  }
+}
+.tour-pointer {
+  position: fixed;
+  z-index: 92;
+  color: #124273;
+  filter: drop-shadow(0 2px 3px #10273c88);
+  pointer-events: none;
+}
+@keyframes tour-pointer-pulse {
+  0%,
+  100% {
+    transform: translate(8px, 8px) scale(1);
+  }
+  50% {
+    transform: translate(0, 0) scale(0.9);
+  }
+}
+.tour-guide:has(form) {
+  max-height: min(85dvh, 760px);
+}
+.tour-guide form section {
+  font-size: 12px;
+}
+@media (max-width: 580px) {
+  .tour-guide:has(form) {
+    max-height: 78dvh;
+  }
+}
+.tour-guide:has(form) .tour-actions {
+  position: sticky;
+  bottom: -14px;
+  padding: 10px 0 14px;
+  background: white;
+}
+#top,
+#compare,
+#stock,
+#log {
+  scroll-margin-top: 85px;
+}

@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { CirclePlay } from "lucide-react";
+import { CirclePlay, MousePointer2 } from "lucide-react";
+import { Operation } from "./Panels";
+import { money, type Entry, type Row, type previewOperation } from "./model";
 
 const steps = [
   {
@@ -13,27 +15,35 @@ const steps = [
     text: "Продажа Ozon от 5 декабря раскрыта в журнале. FIFO означает, что сначала списываются самые ранние партии.",
   },
   {
-    target: '[data-tour="cost"]',
+    target: '[data-tour="new-operation"]',
     title: "Нашлась старая накладная",
-    text: "Добавим в копию отчёта поступление от 2 декабря. Две единицы товара А по 700 ₽. Нажмите «Пересчитать», чтобы увидеть последствия.",
+    text: "Проверьте накладную и нажмите «Пересчитать в демо». Можно изменить данные операции.",
   },
   {
     target: '[data-tour="journal"]',
     title: "Продажи пересчитаны",
-    text: "Себестоимость продажи Ozon и продажи WB снизилась на 300 ₽ каждая. Исходный журнал при этом не меняется.",
+    text: "В журнале показан результат операции. Исходный журнал при этом не меняется.",
   },
   {
     target: '[data-tour="profit"]',
     title: "Результат пересчёта",
-    text: "Прибыль выросла до 2 210 ₽. В запасах осталось товаров на 4 800 ₽, выручка не изменилась.",
+    text: "Сравните показатели до и после добавления операции.",
   },
 ];
 export function Tour({
   step,
   setStep,
+  rows,
+  entry,
+  apply,
+  result,
 }: {
   step: number | null;
   setStep: (n: number | null) => void;
+  rows: Row[];
+  entry: Entry;
+  apply: (entry: Entry) => void;
+  result: ReturnType<typeof previewOperation>;
 }) {
   const [hint, setHint] = useState(() => {
     try {
@@ -56,6 +66,7 @@ export function Tour({
   }, [hint]);
   useLayoutEffect(() => {
     if (step === null) return;
+    panel.current?.focus({ preventScroll: true });
     const target = document.querySelector<HTMLElement>(steps[step].target);
     target?.scrollIntoView({
       block: "center",
@@ -84,12 +95,12 @@ export function Tour({
       }
       if (e.key === "Tab" && panel.current) {
         const items = Array.from(
-          panel.current.querySelectorAll<HTMLButtonElement>(
-            "button:not(:disabled)",
+          panel.current.querySelectorAll<HTMLElement>(
+            "button:not(:disabled), input:not(:disabled), select:not(:disabled)",
           ),
         );
         if (!items.length) return;
-        const i = items.indexOf(document.activeElement as HTMLButtonElement);
+        const i = items.indexOf(document.activeElement as HTMLElement);
         if (e.shiftKey && i <= 0) {
           e.preventDefault();
           items.at(-1)?.focus();
@@ -140,6 +151,24 @@ export function Tour({
               }}
             />
           )}
+          {rect && (
+            <span
+              className="tour-pointer"
+              aria-hidden="true"
+              style={{
+                left: Math.max(
+                  12,
+                  Math.min(window.innerWidth - 36, rect.right - 20),
+                ),
+                top: Math.max(
+                  12,
+                  Math.min(window.innerHeight - 36, rect.top + 15),
+                ),
+              }}
+            >
+              <MousePointer2 size={26} fill="white" />
+            </span>
+          )}
           <div
             className="tour-guide"
             role="dialog"
@@ -153,22 +182,57 @@ export function Tour({
             </small>
             <h2>{steps[step].title}</h2>
             <p>{steps[step].text}</p>
+            {step === 2 && (
+              <Operation
+                day={entry.day}
+                rows={rows}
+                initial={entry}
+                embedded
+                close={() => {}}
+                save={async (value) => {
+                  apply(value);
+                  setStep(3);
+                }}
+              />
+            )}
+            {step === 3 &&
+              result.changes.map((c) => (
+                <p key={c.id}>
+                  {c.market} · себестоимость {money(c.beforeCost)} →{" "}
+                  {money(c.afterCost)}
+                </p>
+              ))}
+            {step === 4 && (
+              <p>
+                Прибыль {money(result.before.totals.profit)} →{" "}
+                {money(result.after.totals.profit)} · запасы{" "}
+                {money(result.before.totals.stock)} →{" "}
+                {money(result.after.totals.stock)}
+              </p>
+            )}
             <div className="tour-actions">
               <button onClick={finish}>Выйти</button>
               {step > 0 && (
                 <button onClick={() => setStep(step - 1)}>Назад</button>
               )}
               {step === 4 && <button onClick={() => setStep(0)}>Заново</button>}
-              <button
-                className="primary"
-                onClick={() => (step === 4 ? finish() : setStep(step + 1))}
-              >
-                {step === 4
-                  ? "Завершить"
-                  : step === 2
-                    ? "Пересчитать"
-                    : "Далее"}
-              </button>
+              {step === 2 && (
+                <button className="primary" type="submit" form="tour-operation">
+                  Пересчитать в демо
+                </button>
+              )}
+              {step !== 2 && (
+                <button
+                  className="primary"
+                  onClick={() => (step === 4 ? finish() : setStep(step + 1))}
+                >
+                  {step === 4
+                    ? "Завершить"
+                    : step === 2
+                      ? "Пересчитать"
+                      : "Далее"}
+                </button>
+              )}
             </div>
           </div>
         </>

@@ -46,6 +46,12 @@ function App() {
   const [edit, editing] = useState(false),
     [order, layout] = useState(restore);
   const [tourStep, setTourStep] = useState<number | null>(null);
+  const [tourEntry, setTourEntry] = useState<Entry>({
+    ...seed[0],
+    day: "2026-12-02",
+    qty: 2,
+    price: 700,
+  });
   const [active, nav] = useState("top");
   function cancel() {
     editing(false);
@@ -130,18 +136,13 @@ function App() {
     );
   if (!rows.length) return <p className="p-8">Загрузка отчёта…</p>;
   const tourRows = calculate(seed.map((r, i) => ({ ...r, id: i + 1 })));
-  const tourPreview = previewOperation(tourRows, {
-    ...seed[0],
-    day: "2026-12-02",
-    qty: 2,
-    price: 700,
-  });
+  const tourPreview = previewOperation(tourRows, tourEntry);
   const displayRows =
     tourStep === null ? rows : tourStep >= 3 ? tourPreview.after.all : tourRows;
   const displayFilter =
     tourStep === null
       ? f
-      : { from: "2026-12-01", to: "2026-12-07", sku: "", market: "" };
+      : { from: "0000-01-01", to: "9999-12-31", sku: "", market: "" };
   const report = summarize(displayRows, displayFilter);
   const { sales, lots, totals: t } = report;
   const notes = {
@@ -233,7 +234,16 @@ function App() {
             </small>
             <h1>Финансы и склад</h1>
           </div>
-          {!edit && <Tour step={tourStep} setStep={setTourStep} />}
+          {!edit && (
+            <Tour
+              step={tourStep}
+              setStep={setTourStep}
+              rows={tourRows}
+              entry={tourEntry}
+              apply={setTourEntry}
+              result={tourPreview}
+            />
+          )}
           {!edit && (
             <button
               disabled={!valid}
@@ -246,7 +256,11 @@ function App() {
               Настроить
             </button>
           )}
-          <button className="primary" onClick={() => open("new")}>
+          <button
+            data-tour="new-operation"
+            className="primary"
+            onClick={() => open("new")}
+          >
             <Plus size={16} />
             Новая операция
           </button>
