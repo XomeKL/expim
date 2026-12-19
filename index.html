@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>EXPIM · Финансы</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5ef;
+      color: #192e28;
+      font: 14px system-ui;
+      font-variant-numeric: tabular-nums;
+    }
+    main,
+    nav {
+      max-width: 1180px;
+      margin: auto;
+      padding: 0 24px;
+    }
+    header {
+      background: #14362e;
+      color: white;
+    }
+    nav,
+    .line,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    nav {
+      height: 68px;
+    }
+    nav strong {
+      font-size: 21px;
+      letter-spacing: 2px;
+    }
+    nav strong:before {
+      content: "◩";
+      color: #c3f779;
+      margin-right: 10px;
+    }
+    nav span {
+      opacity: 0.74;
+      border-left: 1px solid #ffffff44;
+      padding-left: 22px;
+      margin-left: 10px;
+    }
+    nav button {
+      margin-left: auto;
+      background: transparent;
+      color: #cff59a;
+      border-color: #ffffff30;
+    }
+    .line {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1.3px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 18px;
+      letter-spacing: -0.4px;
+      margin: 0;
+    }
+    main > .line {
+      margin: 30px 0 20px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      padding: 10px 12px;
+      border: 1px solid #dce1da;
+      background: white;
+      border-radius: 9px;
+      min-width: 0;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:hover,
+    summary:hover {
+      filter: brightness(0.93);
+    }
+    .primary {
+      background: #c2f577;
+      border-color: #aad968;
+      font-weight: 650;
+      padding-inline: 18px;
+    }
+    .cards,
+    .pair,
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .pair {
+      grid-template-columns: 1.35fr 1fr;
+    }
+    section {
+      background: white;
+      border: 1px solid #e1e5de;
+      border-radius: 16px;
+      padding: 21px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+    .hero {
+      background: #164437;
+      color: white;
+    }
+    .hero small {
+      color: #cff78b;
+    }
+    small,
+    label {
+      display: block;
+      color: #63716c;
+      font-size: 13px;
+    }
+    b {
+      font-size: 29px;
+      display: block;
+      margin: 10px 0 5px;
+      letter-spacing: -1px;
+    }
+    .bar {
+      display: flex;
+      height: 30px;
+      gap: 2px;
+      margin: 24px 0 17px;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .bar i {
+      min-width: 0;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 8px;
+    }
+    .item {
+      margin: 10px 0;
+    }
+    .item span:first-child {
+      flex: 1;
+    }
+    .item small {
+      width: 62px;
+      text-align: right;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      text-align: right;
+      padding: 12px 8px;
+      border-bottom: 1px solid #edf0eb;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+      padding-left: 0;
+    }
+    th {
+      font-size: 12px;
+      color: #65756d;
+      font-weight: 500;
+    }
+    td:last-child {
+      font-weight: 650;
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 15px 4px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr) 16px;
+      align-items: center;
+      gap: 8px;
+    }
+    details {
+      border-top: 1px solid #e6ebe4;
+    }
+    summary:after {
+      content: "＋";
+    }
+    details[open] summary:after {
+      content: "−";
+    }
+    summary span:nth-child(n + 4) {
+      text-align: right;
+    }
+    summary span:nth-child(6) {
+      font-weight: 700;
+      color: #116848;
+    }
+    .detail {
+      background: #f4f7f1;
+      border-radius: 10px;
+      padding: 16px;
+      line-height: 1.9;
+      margin-bottom: 14px;
+    }
+    .tag {
+      border-radius: 6px;
+      padding: 4px 8px;
+      background: #edf2fd;
+      color: #2459ba;
+      width: max-content;
+    }
+    .WB {
+      background: #faedff;
+      color: #93259e;
+    }
+    .stock {
+      background: #edf1eb;
+      color: #40584b;
+    }
+    dialog {
+      border: none;
+      border-radius: 18px;
+      padding: 24px;
+      color: inherit;
+      width: min(460px, 95vw);
+    }
+    dialog::backdrop {
+      background: #0b241e77;
+    }
+    .fields {
+      grid-template-columns: 1fr 1fr;
+      margin: 18px 0;
+    }
+    label input,
+    label select {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+    }
+    #err {
+      color: #ae3a24;
+    }
+    footer {
+      margin: 20px auto 36px;
+      color: #62756e;
+    }
+    .actions {
+      flex-wrap: wrap;
+    }
+    .muted {
+      color: #66776f;
+    }
+    #filters {
+      margin-bottom: 16px;
+    }
+    p {
+      line-height: 1.55;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 850px) {
+      .cards,
+      .fields {
+        grid-template-columns: 1fr 1fr;
+      }
+      .pair {
+        display: block;
+      }
+      main,
+      nav {
+        padding: 0 12px;
+      }
+      nav span {
+        display: none;
+      }
+      section {
+        padding: 14px;
+      }
+      .cards {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .cards section {
+        margin: 0;
+      }
+      summary {
+        grid-template-columns: repeat(3, 1fr);
+        font-size: 13px;
+      }
+      summary:after {
+        display: none;
+      }
+      summary span:nth-child(n + 4) {
+        text-align: left;
+      }
+      b {
+        font-size: 23px;
+      }
+      .actions {
+        gap: 6px;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      input,
+      select,
+      button {
+        padding: 8px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <strong>EXPIM</strong><span>Управленческий учёт</span
+      ><button id="reset">Сбросить демо</button>
+    </nav>
+  </header>
+  <main>
+    <div class="line">
+      <h1>Финансы и склад</h1>
+      <button class="primary" id="create">＋ Новая операция</button>
+    </div>
+    <div class="actions" id="filters">
+      <input aria-label="Начало периода" type="date" id="start" /> —
+      <input aria-label="Конец периода" type="date" id="end" /><button id="all">
+        За всё время</button
+      ><select id="goods" aria-label="Товар">
+        <option value="">Все товары</option>
+        <option value="А">Товар А</option>
+        <option value="Б">Товар Б</option></select
+      ><select id="market" aria-label="Площадка">
+        <option value="">Все площадки</option>
+        <option>Ozon</option>
+        <option>WB</option>
+      </select>
+    </div>
+    <div id="notice" role="status"></div>
+    <div id="out" aria-live="polite">Загрузка…</div>
+    <footer>
+      Данные хранятся локально · Суммы в рублях · Без налогов и
+      общехозяйственных расходов
+    </footer>
+  </main>
+  <dialog id="modal">
+    <form id="form">
+      <div class="line">
+        <h2>Новая операция</h2>
+        <button type="button" id="closeForm">Закрыть</button>
+      </div>
+      <div class="fields">
+        <label
+          >Операция<select name="market" id="kind">
+            <option value="">Поступление</option>
+            <option value="Ozon">Продажа · Ozon</option>
+            <option value="WB">Продажа · WB</option>
+          </select></label
+        >
+        <label>Дата<input type="date" required name="day" /></label
+        ><label
+          >Товар<select name="sku">
+            <option>А</option>
+            <option>Б</option>
+          </select></label
+        >
+        <label
+          >Количество, шт.<input
+            type="number"
+            min="1"
+            max="100000"
+            required
+            name="qty"
+            value="1"
+        /></label>
+        <label
+          >Цена за шт., ₽<input
+            type="number"
+            required
+            min="0"
+            max="10000000"
+            name="price"
+        /></label>
+        <label class="sale"
+          >Комиссия, ₽<input
+            type="number"
+            min="0"
+            required
+            name="fee"
+            value="0"
+        /></label>
+        <label class="sale"
+          >Логистика, ₽<input
+            type="number"
+            min="0"
+            required
+            name="shipping"
+            value="0"
+        /></label>
+        <label class="sale"
+          >Реклама, ₽<input type="number" min="0" required name="ads" value="0"
+        /></label>
+      </div>
+      <small
+        >Операция пересчитает все последующие списания FIFO. После сохранения
+        откроется полный период.</small
+      >
+      <p id="err" role="alert"></p>
+      <button class="primary" id="save">Сохранить и пересчитать</button>
+    </form>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      money = (n) => n.toLocaleString("ru-RU") + " ₽",
+      pct = (n, d) =>
+        d
+          ? ((100 * n) / d).toLocaleString("ru-RU", {
+              maximumFractionDigits: 2,
+            }) + "%"
+          : "—",
+      date = (s) => s.split("-").reverse().join(".");
+    const sum = (a, k) => a.reduce((s, r) => s + r[k], 0);
+    let rows = [];
+    function draw() {
+      const from = $("start").value,
+        to = $("end").value,
+        m = $("market").value,
+        g = $("goods").value;
+      if (from && to && from > to) {
+        $("out").textContent = "Начало периода позже окончания.";
+        return;
+      }
+      const history = rows.filter(
+        (r) => (!to || r.day <= to) && (!g || r.sku === g),
+      );
+      const journal = history.filter(
+        (r) => r.day >= from && (!m || r.market === m),
+      );
+      const sales = journal.filter((r) => r.market);
+      const rev = sum(sales, "amount"),
+        cost = sum(sales, "cost"),
+        exp = sum(sales, "expenses"),
+        profit = rev - cost - exp;
+      const stock = ["А", "Б"]
+        .filter((k) => !g || k === g)
+        .map((k) => {
+          const a = history.filter((r) => r.sku === k),
+            incoming = a.filter((r) => !r.market),
+            sold = a.filter((r) => r.market);
+          return {
+            k,
+            qty: sum(incoming, "qty") - sum(sold, "qty"),
+            value: sum(incoming, "amount") - sum(sold, "cost"),
+          };
+        });
+      const card = (title, val, note, cls = "") =>
+        `<section class="${cls}">${title}<b>${money(val)}</b><small>${note}</small></section>`;
+      const parts = [
+        ["Себестоимость FIFO", cost, "#256455"],
+        ["Расходы площадок", exp, "#f1bc72"],
+        [
+          profit < 0 ? "Убыток" : "Прибыль",
+          profit,
+          profit < 0 ? "#e57c73" : "#ace561",
+        ],
+      ];
+      const groups = [...new Set(sales.map((r) => r.sku + " · " + r.market))];
+      $("out").innerHTML =
+        `<div class="cards">${card("Прибыль", profit, "Маржинальность " + pct(profit, rev), "hero")}${card("Выручка", rev, "Продано " + sum(sales, "qty") + " шт.")}${card("Расходы площадок", exp, pct(exp, rev) + " от выручки")}${card("Остатки на складе", sum(stock, "value"), sum(stock, "qty") + " шт. · все площадки")}</div>
+ <div class="pair"><section><div class="line"><h2>Распределение выручки</h2><small>${money(rev)}</small></div>
+ ${profit >= 0 && rev ? '<div class="bar">' + parts.map(([, v, c]) => `<i style="flex:${v};background:${c}"></i>`).join("") + "</div>" : "<p>" + (sales.length ? "Затраты и результат" : "За период нет продаж") + "</p>"}
+ ${parts.map(([k, v, c]) => `<div class="line item"><span><i class="dot" style="background:${c}"></i>${k}</span><strong>${money(v)}</strong><small>${pct(v, rev)}</small></div>`).join("")}</section>
+ <section><h2>Прибыль по каналам</h2><div class="scroll"><table><tr><th>Товар · канал</th><th>Выручка</th><th>Прибыль</th><th>Маржа</th></tr>
+ ${groups
+   .map((k) => {
+     const a = sales.filter((r) => r.sku + " · " + r.market === k),
+       v = sum(a, "amount"),
+       p = sum(a, "profit");
+     return `<tr><td>${k}</td><td>${money(v)}</td><td>${money(p)}</td><td>${pct(p, v)}</td></tr>`;
+   })
+   .join("")}</table></div></section></div>
+ <section><div class="line"><h2>Остатки</h2><small>Общий склад · на ${date(to || rows.at(-1).day)}</small></div><div class="line">${stock.map((r) => `<div class="item">Товар ${r.k}　${r.qty} шт.　<strong>${money(r.value)}</strong></div>`).join("")}</div></section>
+ <section><div class="line"><h2>Журнал операций</h2><small>Нажмите на строку для детализации</small></div><p class="muted">${m ? "Только продажи " + m : "Поступления и продажи"} · ${journal.length} операций</p>
+ ${journal
+   .slice()
+   .reverse()
+   .map(
+     (
+       r,
+     ) => `<details><summary><span>${date(r.day)}</span><span class="tag ${r.market || "stock"}">${r.market || "Приход"}</span><span>Товар ${r.sku}</span><span>${r.qty} шт.</span><span>${money(r.amount)}</span><span>${r.market ? "Прибыль " + money(r.profit) : "—"}</span></summary>
+ <div class="detail">${r.market ? "Продажа" : "Поступление"} №${r.id} · ${r.qty} × ${money(r.price)} = ${money(r.amount)}
+ ${r.market ? `<br><strong>Списание FIFO</strong>${r.parts.map((p) => `<br>Партия №${p.id} от ${date(p.day)} · ${p.used} × ${money(p.price)} = ${money(p.used * p.price)}`).join("")}<br>Комиссия ${money(r.fee)} · логистика ${money(r.shipping)} · реклама ${money(r.ads)}<br><strong>Прибыль = ${money(r.amount)} − ${money(r.cost)} − ${money(r.expenses)} = ${money(r.profit)}</strong>` : ""}</div></details>`,
+   )
+   .join("")}</section>`;
+    }
+    async function load(url, data) {
+      const res = await fetch(
+        url,
+        data
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }
+          : {},
+      );
+      const result = await res.json();
+      if (!res.ok) throw Error(result.error);
+      const changed = result.filter(
+        (r) =>
+          r.market &&
+          rows.some((old) => old.id === r.id && old.cost !== r.cost),
+      );
+      const delta =
+        sum(
+          result.filter((r) => r.market),
+          "profit",
+        ) -
+        sum(
+          rows.filter((r) => r.market),
+          "profit",
+        );
+      $("notice").innerHTML =
+        data && url === "/api"
+          ? `<section style="background:#e2f5cf"><strong>Операция сохранена · изменение прибыли за всё время: ${delta > 0 ? "+" : ""}${money(delta)}</strong>${changed.map((r) => `<div class="item">${date(r.day)} · ${r.market} · продажа №${r.id} · себестоимость ${money(rows.find((old) => old.id === r.id).cost)} → ${money(r.cost)}</div>`).join("")}</section>`
+          : "";
+      rows = result;
+      $("goods").value = $("market").value = "";
+      $("all").click();
+    }
+    $("filters").onchange = draw;
+    $("all").onclick = () => {
+      $("start").value = $("end").value = "";
+      draw();
+    };
+    $("kind").onchange = () =>
+      document.querySelectorAll(".sale").forEach((l) => {
+        l.hidden = !$("kind").value;
+        l.firstElementChild.disabled = l.hidden;
+      });
+    $("create").onclick = () => {
+      $("form").reset();
+      $("kind").onchange();
+      $("form").elements.day.value = rows.at(-1).day;
+      $("err").textContent = "";
+      $("modal").showModal();
+    };
+    $("closeForm").onclick = () => $("modal").close();
+    $("form").onsubmit = async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(e.target));
+      for (const key of ["qty", "price", "fee", "shipping", "ads"])
+        data[key] = Number(data[key] || 0);
+      $("save").disabled = true;
+      try {
+        await load("/api", data);
+        $("modal").close();
+      } catch (e) {
+        $("err").textContent = e.message;
+      } finally {
+        $("save").disabled = false;
+      }
+    };
+    $("reset").onclick = () => {
+      if (
+        confirm(
+          "Удалить добавленные операции и восстановить шесть исходных записей?",
+        )
+      )
+        load("/reset", {}).catch((e) => alert(e.message));
+    };
+    load("/api").catch((e) => ($("out").textContent = e.message));
+  </script>
+</html>
