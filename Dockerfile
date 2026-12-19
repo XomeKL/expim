@@ -2,7 +2,7 @@ FROM node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
-COPY tsconfig.json vite.config.mjs ./
+COPY tsconfig.json vite.config.mjs api.mjs ledger.mjs ./
 COPY shared ./shared
 COPY web ./web
 RUN npm run build
