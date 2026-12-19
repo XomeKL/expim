@@ -82,6 +82,7 @@ function Tile({
   return (
     <section
       ref={setNodeRef}
+      data-tour={id}
       className={
         "tile " +
         id +

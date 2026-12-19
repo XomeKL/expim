@@ -353,8 +353,10 @@ export function Journal({
   rows,
   focus,
   clear,
+  tourStep,
 }: {
   rows: Row[];
+  tourStep?: number | null;
   focus: string;
   clear: () => void;
 }) {
@@ -386,7 +388,7 @@ export function Journal({
           (a.day.localeCompare(b.day) || a.id - b.id),
     );
   return (
-    <section id="log" className="tile">
+    <section id="log" className="tile" data-tour="journal">
       <div className="line">
         <h2>Операции · {list.length}</h2>
         {focus ? (
@@ -424,7 +426,10 @@ export function Journal({
         </select>
       </div>
       {list.map((r, i) => (
-        <details key={r.id} open={!!focus && i === 0}>
+        <details
+          key={r.id}
+          open={tourStep === 1 ? r.id === 4 : !!focus && i === 0}
+        >
           <summary>
             <span>
               {date(r.day)} <small>№{r.id}</small>

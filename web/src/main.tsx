@@ -20,6 +20,9 @@ import {
   date,
   sum,
   summarize,
+  seed,
+  calculate,
+  previewOperation,
   pct,
   type Metric,
   type Filter,
@@ -42,6 +45,7 @@ function App() {
     [popup, open] = useState<Metric | "new" | "reset" | null>(null);
   const [edit, editing] = useState(false),
     [order, layout] = useState(restore);
+  const [tourStep, setTourStep] = useState<number | null>(null);
   const [active, nav] = useState("top");
   function cancel() {
     editing(false);
@@ -125,7 +129,20 @@ function App() {
       </p>
     );
   if (!rows.length) return <p className="p-8">Загрузка отчёта…</p>;
-  const report = summarize(rows, f);
+  const tourRows = calculate(seed.map((r, i) => ({ ...r, id: i + 1 })));
+  const tourPreview = previewOperation(tourRows, {
+    ...seed[0],
+    day: "2026-12-02",
+    qty: 2,
+    price: 700,
+  });
+  const displayRows =
+    tourStep === null ? rows : tourStep >= 3 ? tourPreview.after.all : tourRows;
+  const displayFilter =
+    tourStep === null
+      ? f
+      : { from: "2026-12-01", to: "2026-12-07", sku: "", market: "" };
+  const report = summarize(displayRows, displayFilter);
   const { sales, lots, totals: t } = report;
   const notes = {
     amount: sum(sales, "qty") + " шт. продано",
@@ -160,14 +177,19 @@ function App() {
     );
   };
   const blocks = {
-    trend: <Trend report={report} demo={dataset === "demo"} />,
+    trend: (
+      <Trend report={report} demo={tourStep === null && dataset === "demo"} />
+    ),
     distribution: <Mix report={report} />,
     products: <Compare sales={sales} by="sku" select={drill} />,
     channels: <Compare sales={sales} by="market" select={drill} />,
     rates: <Rates sales={sales} />,
     expensesBreakdown: <Mix report={report} flat />,
   };
-  const valid = f.from && f.to && f.from <= f.to;
+  const valid =
+    displayFilter.from &&
+    displayFilter.to &&
+    displayFilter.from <= displayFilter.to;
   const close = () => open(null);
   return (
     <>
@@ -211,7 +233,7 @@ function App() {
             </small>
             <h1>Финансы и склад</h1>
           </div>
-          {!edit && <Tour />}
+          {!edit && <Tour step={tourStep} setStep={setTourStep} />}
           {!edit && (
             <button
               disabled={!valid}
@@ -358,9 +380,10 @@ function App() {
               </div>
             </section>
             <Journal
-              key={focus + dataset}
+              key={focus + dataset + (tourStep === null ? "work" : "tour")}
               rows={report.journal}
-              focus={focus}
+              tourStep={tourStep}
+              focus={tourStep === null ? focus : ""}
               clear={() => select("")}
             />
           </>
@@ -368,7 +391,12 @@ function App() {
         <footer>Общий склад · без налогов и общехозяйственных расходов</footer>
       </main>
       {popup === "new" ? (
-        <Operation day={rows.at(-1)!.day} save={save} close={close} />
+        <Operation
+          day={rows.at(-1)!.day}
+          rows={rows}
+          save={save}
+          close={close}
+        />
       ) : popup === "reset" ? (
         <Modal title="Сбросить демо?" close={close}>
           <p>Добавленные операции текущего набора будут удалены.</p>

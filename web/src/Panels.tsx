@@ -4,6 +4,7 @@ import {
   money,
   date,
   sum,
+  previewOperation,
   labels,
   type Metric,
   type Entry,
@@ -68,7 +69,8 @@ export function Breakdown({ r }: { r: Row }) {
           <p>FIFO · сначала ранние партии</p>
           {r.parts?.map((p) => (
             <p key={p.id}>
-              №{p.id} от {date(p.day)} · {p.used} × {money(p.price)}
+              Партия №{p.id} от {date(p.day)} · {p.used} × {money(p.price)} ={" "}
+              {money(p.used * p.price)}
             </p>
           ))}
           <p>
@@ -151,10 +153,12 @@ export function Drawer({
 }
 export function Operation({
   day,
+  rows,
   save,
   close,
 }: {
   day: string;
+  rows: Row[];
   save: (item: Entry) => Promise<void>;
   close: () => void;
 }) {
@@ -170,6 +174,15 @@ export function Operation({
   });
   const [error, setError] = useState("");
   const [busy, wait] = useState(false);
+  const [priceEntered, setPriceEntered] = useState(false);
+  let preview: ReturnType<typeof previewOperation> | null = null;
+  let previewError = "";
+  try {
+    if (!priceEntered) throw Error("Укажите цену, чтобы увидеть расчёт");
+    preview = previewOperation(rows, form);
+  } catch (e) {
+    previewError = (e as Error).message;
+  }
   const fields = {
     qty: "Количество, шт.",
     price: "Цена за шт., ₽",
@@ -240,9 +253,10 @@ export function Operation({
                     min={k === "qty" ? 1 : 0}
                     max={k === "qty" ? 100000 : 10000000}
                     defaultValue={k === "price" ? "" : form[k]}
-                    onChange={(e) =>
+                    onChange={(e) => (
+                      k === "price" && setPriceEntered(e.target.value !== ""),
                       set({ ...form, [k]: Number(e.target.value) })
-                    }
+                    )}
                   />
                 </label>
               ),
@@ -254,6 +268,32 @@ export function Operation({
           {form.market &&
             "· расходы " + money(form.shipping + form.fee + form.ads)}
         </p>
+        <section className="bg-blue-50 rounded-lg p-3 my-3" aria-live="polite">
+          <b>Предварительный расчёт · весь журнал</b>
+          {preview ? (
+            <>
+              <p>
+                Прибыль {money(preview.before.totals.profit)} →{" "}
+                {money(preview.after.totals.profit)}
+              </p>
+              <p>
+                В запасах {money(preview.before.totals.stock)} →{" "}
+                {money(preview.after.totals.stock)}
+              </p>
+              {preview.changes.map((c) => (
+                <p key={c.id}>
+                  {date(c.day)} · {c.market} · себестоимость{" "}
+                  {money(c.beforeCost)} → {money(c.afterCost)}
+                </p>
+              ))}
+              {!preview.changes.length && (
+                <p>Себестоимость существующих продаж не меняется.</p>
+              )}
+            </>
+          ) : (
+            <p>{previewError}</p>
+          )}
+        </section>
         <small>
           После записи пересчитаются последующие продажи и откроется весь
           период.
@@ -263,7 +303,7 @@ export function Operation({
             {error}
           </p>
         )}
-        <button disabled={busy} className="primary mt-4">
+        <button disabled={busy || !preview} className="primary mt-4">
           Сохранить и пересчитать
         </button>
       </form>

@@ -1,191 +1,178 @@
-import { useState, useEffect, useLayoutEffect } from "react";
-import { CirclePlay, ArrowRight } from "lucide-react";
-import { Modal, Breakdown } from "./Panels";
-import { seed, previewOperation, money, date } from "./model";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { CirclePlay } from "lucide-react";
 
-const receipt = { ...seed[0], day: "2026-12-02", qty: 2, price: 700 };
 const steps = [
-  [
-    "Сколько осталось от продаж?",
-    "Из выручки вычитаем стоимость проданных товаров и расходы площадок. Разберём одну продажу.",
-  ],
-  [
-    "Как списали товар А?",
-    "По правилу FIFO первым уходит товар из самой ранней закупки. Для этой продажи понадобились две партии.",
-  ],
-  [
-    "Нашлась старая накладная",
-    "Добавим поступление задним числом. Новая партия попадёт между закупками 1 и 3 декабря.",
-  ],
-  [
-    "Какие продажи изменились?",
-    "Две единицы из новой партии заменили более дорогие. Каждая строка показывает себестоимость до и после пересчёта.",
-  ],
-  [
-    "Почему прибыль выросла?",
-    "Выручка прежняя. Себестоимость продаж снизилась, а более дорогие товары остались на складе.",
-  ],
+  {
+    target: '[data-tour="profit"]',
+    title: "Прибыль за период",
+    text: "Из выручки 6 900 ₽ после стоимости товаров и расходов площадок остаётся 1 610 ₽.",
+  },
+  {
+    target: '[data-tour="journal"]',
+    title: "От прибыли к закупочным партиям",
+    text: "Продажа Ozon от 5 декабря раскрыта в журнале. FIFO означает, что сначала списываются самые ранние партии.",
+  },
+  {
+    target: '[data-tour="cost"]',
+    title: "Нашлась старая накладная",
+    text: "Добавим в копию отчёта поступление от 2 декабря. Две единицы товара А по 700 ₽. Нажмите «Пересчитать», чтобы увидеть последствия.",
+  },
+  {
+    target: '[data-tour="journal"]',
+    title: "Продажи пересчитаны",
+    text: "Себестоимость продажи Ozon и продажи WB снизилась на 300 ₽ каждая. Исходный журнал при этом не меняется.",
+  },
+  {
+    target: '[data-tour="profit"]',
+    title: "Результат пересчёта",
+    text: "Прибыль выросла до 2 210 ₽. В запасах осталось товаров на 4 800 ₽, выручка не изменилась.",
+  },
 ];
-function Walkthrough({ close }: { close: () => void }) {
-  const [step, set] = useState(0);
-  const [{ before, after, changes }] = useState(() =>
-    previewOperation(
-      seed.map((r, i) => ({ ...r, id: i + 1 })),
-      receipt,
-    ),
-  );
-  const a = before.totals,
-    b = after.totals;
-  const sale = before.sales[0];
-  const last = step === steps.length - 1;
-  useLayoutEffect(() => {
-    const y = window.scrollY,
-      old = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = old;
-      window.scrollTo({ top: y, behavior: "instant" });
-    };
-  }, []);
-  return (
-    <Modal title="Деморежим" close={close}>
-      <div className="text-xs text-slate-600">
-        Шаг {step + 1} из {steps.length} · Копия задания без записи
-      </div>
-      <div className="flex gap-1 mt-2 mb-5" aria-hidden>
-        {steps.map(([name], i) => (
-          <span
-            key={name}
-            className={
-              "h-1 rounded-full flex-1 " +
-              (i <= step ? "bg-brand" : "bg-slate-200")
-            }
-          />
-        ))}
-      </div>
-      <div aria-live="polite" aria-atomic="true">
-        <h2>{steps[step][0]}</h2>
-        <div className="tour-stage">
-          {step === 0 && (
-            <>
-              <div>
-                Выручка <b>{money(a.amount)}</b>
-              </div>
-              <div>
-                Себестоимость <b>−{money(a.cost)}</b>
-              </div>
-              <div>
-                Расходы площадок <b>−{money(a.expenses)}</b>
-              </div>
-              <div className="text-positive text-lg">
-                Прибыль <b>{money(a.profit)}</b>
-              </div>
-            </>
-          )}
-          {step === 1 && (
-            <section>
-              <b>
-                {sale.market} · {date(sale.day)} · Товар {sale.sku}
-              </b>
-              <Breakdown r={sale} />
-            </section>
-          )}
-          {step === 2 && (
-            <section className="grid grid-cols-2 gap-3">
-              {Object.entries({
-                "Дата прихода": date(receipt.day),
-                Товар: receipt.sku,
-                Количество: receipt.qty + " шт.",
-                "Цена за штуку": money(receipt.price),
-              }).map(([label, value]) => (
-                <label key={label}>
-                  {label}
-                  <input
-                    className="w-full mt-1"
-                    readOnly
-                    tabIndex={-1}
-                    value={value}
-                  />
-                </label>
-              ))}
-            </section>
-          )}
-          {step === 3 &&
-            changes.map((c) => (
-              <div key={c.id}>
-                <span>
-                  {c.market} · {date(c.day)}
-                  <br />
-                  {money(c.beforeCost)} → {money(c.afterCost)}
-                </span>
-                <b className="text-positive">+{money(c.delta)}</b>
-              </div>
-            ))}
-          {last && (
-            <>
-              <div className="text-positive text-xl">
-                Прибыль <b>+{money(b.profit - a.profit)}</b>
-              </div>
-              {(["profit", "stock", "amount"] as const).map((field, i) => (
-                <div key={field}>
-                  {["Прибыль", "В запасах", "Выручка"][i]}
-                  <b>
-                    {money(a[field])} → {money(b[field])}
-                  </b>
-                </div>
-              ))}
-            </>
-          )}
-        </div>
-        <p className="leading-relaxed">{steps[step][1]}</p>
-      </div>
-      <div className="line mt-5">
-        <button className="link mr-auto" onClick={close}>
-          Выйти
-        </button>
-        {step > 0 && <button onClick={() => set(step - 1)}>Назад</button>}
-        {last && <button onClick={() => set(0)}>Заново</button>}
-        <button
-          className="primary"
-          onClick={() => (last ? close() : set(step + 1))}
-        >
-          {last ? "Завершить" : step === 2 ? "Пересчитать в демо" : "Далее"}
-          {!last && <ArrowRight size={15} />}
-        </button>
-      </div>
-    </Modal>
-  );
-}
-export function Tour() {
-  const [open, show] = useState(false);
-  const [hint, hinting] = useState(() => {
+export function Tour({
+  step,
+  setStep,
+}: {
+  step: number | null;
+  setStep: (n: number | null) => void;
+}) {
+  const [hint, setHint] = useState(() => {
     try {
       return !localStorage.getItem("tour-seen");
     } catch {
       return false;
     }
   });
+  const [rect, setRect] = useState<DOMRect | null>(null);
+  const button = useRef<HTMLButtonElement>(null),
+    panel = useRef<HTMLDivElement>(null),
+    startY = useRef(0);
   useEffect(() => {
     if (!hint) return;
     try {
       localStorage.setItem("tour-seen", "1");
     } catch {}
-    const timer = setTimeout(() => hinting(false), 6000);
-    return () => clearTimeout(timer);
+    const t = setTimeout(() => setHint(false), 6000);
+    return () => clearTimeout(t);
   }, [hint]);
+  useLayoutEffect(() => {
+    if (step === null) return;
+    const target = document.querySelector<HTMLElement>(steps[step].target);
+    target?.scrollIntoView({
+      block: "center",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+    const update = () => setRect(target?.getBoundingClientRect() ?? null);
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    const observer = new ResizeObserver(update);
+    if (target) observer.observe(target);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [step]);
+  useEffect(() => {
+    if (step === null) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        finish();
+      }
+      if (e.key === "Tab" && panel.current) {
+        const items = Array.from(
+          panel.current.querySelectorAll<HTMLButtonElement>(
+            "button:not(:disabled)",
+          ),
+        );
+        if (!items.length) return;
+        const i = items.indexOf(document.activeElement as HTMLButtonElement);
+        if (e.shiftKey && i <= 0) {
+          e.preventDefault();
+          items.at(-1)?.focus();
+        } else if (!e.shiftKey && i === items.length - 1) {
+          e.preventDefault();
+          items[0].focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [step]);
+  function finish() {
+    setStep(null);
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: startY.current, behavior: "instant" });
+      button.current?.focus({ preventScroll: true });
+    });
+  }
+  function start() {
+    startY.current = window.scrollY;
+    setHint(false);
+    setStep(0);
+    requestAnimationFrame(() => panel.current?.focus());
+  }
   return (
     <>
       <button
+        ref={button}
         className={hint ? "tour-hint" : "text-brand"}
-        onClick={() => {
-          hinting(false);
-          show(true);
-        }}
+        onClick={start}
       >
         <CirclePlay size={16} />
         Деморежим{hint && " · 5 шагов"}
       </button>
-      {open && <Walkthrough close={() => show(false)} />}
+      {step !== null && (
+        <>
+          <div className="tour-shade" aria-hidden="true" />
+          {rect && (
+            <div
+              className="tour-cutout"
+              aria-hidden="true"
+              style={{
+                top: rect.top - 5,
+                left: rect.left - 5,
+                width: rect.width + 10,
+                height: rect.height + 10,
+              }}
+            />
+          )}
+          <div
+            className="tour-guide"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Деморежим"
+            tabIndex={-1}
+            ref={panel}
+          >
+            <small>
+              Шаг {step + 1} из {steps.length} · копия задания
+            </small>
+            <h2>{steps[step].title}</h2>
+            <p>{steps[step].text}</p>
+            <div className="tour-actions">
+              <button onClick={finish}>Выйти</button>
+              {step > 0 && (
+                <button onClick={() => setStep(step - 1)}>Назад</button>
+              )}
+              {step === 4 && <button onClick={() => setStep(0)}>Заново</button>}
+              <button
+                className="primary"
+                onClick={() => (step === 4 ? finish() : setStep(step + 1))}
+              >
+                {step === 4
+                  ? "Завершить"
+                  : step === 2
+                    ? "Пересчитать"
+                    : "Далее"}
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }
