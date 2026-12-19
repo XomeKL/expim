@@ -1,0 +1,66 @@
+name: EXPIM deploy
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: Immutable GHCR digest (sha256:...)
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: expim-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Validate digest format
+        env:
+          DIGEST: ${{ inputs.image_digest }}
+        run: |
+          if ! [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "Invalid digest: $DIGEST" >&2
+            exit 1
+          fi
+      - name: Deploy by digest to isolated /home/deploy/expim
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+          SSH_PORT: ${{ secrets.DEPLOY_PORT }}
+          DIGEST: ${{ inputs.image_digest }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          PORT="${SSH_PORT:-22}"
+          ssh-keyscan -p "$PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy -p "$PORT" "${SSH_USER}@${SSH_HOST}" "bash -s -- '$DIGEST'" <<'EOF'
+            set -euo pipefail
+            NEW_DIGEST="$1"
+            cd /home/deploy/expim
+            PREV_DIGEST=""
+            if [ -f .env ]; then
+              PREV_DIGEST="$(grep '^EXPIM_IMAGE_DIGEST=' .env | cut -d= -f2- || true)"
+            fi
+            printf 'EXPIM_IMAGE_DIGEST=%s\n' "$NEW_DIGEST" > .env
+            docker compose -p expim pull expim
+            docker compose -p expim up -d --no-build expim edge
+            for i in $(seq 1 20); do
+              if curl -fsS https://expim.lidai.ru:8443/health >/dev/null; then
+                printf '%s\n' "$PREV_DIGEST" > .prev_digest
+                echo "Deployed $NEW_DIGEST"
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "Health check failed, rolling back..." >&2
+            if [ -n "$PREV_DIGEST" ]; then
+              printf 'EXPIM_IMAGE_DIGEST=%s\n' "$PREV_DIGEST" > .env
+              docker compose -p expim up -d --no-build expim edge
+            fi
+            exit 1
+          EOF

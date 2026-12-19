@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+dist
+docs
+*.sqlite
+*.sqlite-*
+*.zip
+*.env
+.env.*
+docs/HANDOFF.md

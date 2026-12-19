@@ -1,0 +1,51 @@
+services:
+  expim:
+    image: ghcr.io/xomekl/expim@${EXPIM_IMAGE_DIGEST:?Set EXPIM_IMAGE_DIGEST}
+    container_name: expim-app
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3144
+      EXPIM_ISOLATE: "1"
+      EXPIM_COOKIE_SECURE: "1"
+      DATA_DIR: /data
+    volumes:
+      - expim_data:/data
+    networks:
+      - expim_net
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  edge:
+    image: nginx:1.27-alpine
+    container_name: expim-edge
+    restart: unless-stopped
+    depends_on:
+      expim:
+        condition: service_healthy
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - expim_net
+    mem_limit: 64m
+    cpus: 0.25
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  expim_data:
+
+networks:
+  expim_net:
+    driver: bridge
