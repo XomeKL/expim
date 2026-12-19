@@ -19,7 +19,7 @@ export const seed = [
   }),
 );
 
-export function ledger(file = ":memory:") {
+export function ledger(file = ":memory:", initial = seed) {
   const db = new DatabaseSync(file);
   db.exec(`CREATE TABLE IF NOT EXISTS events(
  id INTEGER PRIMARY KEY, day TEXT NOT NULL, sku TEXT NOT NULL, qty INTEGER NOT NULL,
@@ -102,6 +102,6 @@ export function ledger(file = ":memory:") {
       throw e;
     }
   }
-  if (!report().length) commit(seed);
+  if (!report().length) commit(initial);
   return { commit, report };
 }
