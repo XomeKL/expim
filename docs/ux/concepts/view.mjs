@@ -1,9 +1,19 @@
 import { seed, calculate } from "./model.mjs";
 const key = "expim.concepts.1";
+import { setup, arrange } from "./layout.mjs";
 const variant = new URLSearchParams(location.search).get("v");
-const v = ["a", "b", "c", "plus"].includes(variant) ? variant : "a";
+const studio = !variant || variant === "studio";
+const v = studio
+  ? "plus"
+  : ["a", "b", "c", "plus"].includes(variant)
+    ? variant
+    : "a";
 const plus = v === "plus";
 document.body.className = plus ? "c plus" : v;
+if (studio) {
+  document.body.classList.add("studio");
+  setup();
+}
 const path = [
   "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   "M3 20V10h4v10z M10 20V4h4v16z M17 20v-7h4v7z",
@@ -250,6 +260,7 @@ function draw() {
       });
     }
   }
+  if (studio) arrange();
   if ($("metric")) {
     $("metric").value = metric;
     $("metric").onchange = (e) => {

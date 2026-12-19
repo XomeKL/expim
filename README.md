@@ -144,3 +144,9 @@ erDiagram
 [Исследование задач собственника](docs/ux/research.md) · [Кликабельный HTML-макет](docs/ux/overview.html) · [Приёмка экрана](docs/specs/004-overview.md) · [Решение по MCP](docs/adr/0006-mcp.md) · [Процесс работы с агентом](docs/ai-workflow.md)
 
 Макет открывается локально в браузере без сервера. Для полной проверки из корня Git-репозитория выполните `node scripts/verify.mjs`. Для архива без Git доступно `node --test`.
+
+## Дизайн C+
+
+[История и граница первого часа](docs/history.md) · [Решение по C+](docs/adr/0007-dashboard.md) · [Дизайн-система](docs/ux/design-system.md) · [Приёмка настройки](docs/specs/006-layout.md)
+
+Для просмотра запустите `python3 -m http.server 3143 --bind 127.0.0.1 --directory docs/ux/concepts` из корня проекта и откройте http://127.0.0.1:3143/?v=studio.
