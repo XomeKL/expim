@@ -134,8 +134,36 @@ function drag(e, node, name) {
   const handle = e.currentTarget;
   handle.setPointerCapture(e.pointerId);
   node.classList.add("lifting");
+  const preview = document.body.classList.contains("detail")
+    ? node.cloneNode(true)
+    : null;
+  function follow(ev) {
+    if (!preview) return;
+    const width = preview.getBoundingClientRect().width;
+    preview.style.left =
+      Math.max(0, Math.min(innerWidth - width, ev.clientX + 16)) + "px";
+    preview.style.top =
+      Math.max(0, Math.min(innerHeight - 100, ev.clientY + 16)) + "px";
+  }
+  if (preview) {
+    preview.removeAttribute("data-tile");
+    preview.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+    preview.className = "dragcopy";
+    preview.inert = true;
+    preview.setAttribute("aria-hidden", "true");
+    preview.style.width =
+      Math.min(node.offsetWidth, 320, innerWidth - 24) + "px";
+    document.body.append(preview);
+    follow(e);
+  }
   let target;
+  const cancel = (event) => {
+    if (event.key === "Escape") clear();
+  };
+  document.addEventListener("keydown", cancel);
   const clear = () => {
+    document.removeEventListener("keydown", cancel);
+    preview?.remove();
     target?.classList.remove("landing");
     node.classList.remove("lifting");
     handle.onpointermove =
@@ -145,6 +173,7 @@ function drag(e, node, name) {
         null;
   };
   handle.onpointermove = (ev) => {
+    follow(ev);
     target?.classList.remove("landing");
     const hit = document
       .elementFromPoint(ev.clientX, ev.clientY)

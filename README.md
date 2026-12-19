@@ -150,3 +150,5 @@ erDiagram
 [История и граница первого часа](docs/history.md) · [Решение по C+](docs/adr/0007-dashboard.md) · [Дизайн-система](docs/ux/design-system.md) · [Приёмка настройки](docs/specs/006-layout.md)
 
 Для просмотра запустите `python3 -m http.server 3143 --bind 127.0.0.1 --directory docs/ux/concepts` из корня проекта и откройте http://127.0.0.1:3143/?v=studio.
+
+[Детальная итерация C+](docs/specs/007-detail.md) · [Сравнение периодов](docs/adr/0008-periods.md). На том же сервере макетов откройте http://127.0.0.1:3143/?v=detail для синтетической истории или http://127.0.0.1:3143/?v=detail&data=task для данных тестового задания.

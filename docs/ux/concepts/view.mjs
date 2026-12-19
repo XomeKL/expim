@@ -1,8 +1,16 @@
 import { seed, calculate } from "./model.mjs";
-const key = "expim.concepts.1";
+import { demo } from "./periods.mjs";
+import { mount, decorate } from "./detail.mjs";
+const params = new URLSearchParams(location.search);
+const pro = params.get("v") === "detail";
+const extended = pro && params.get("data") !== "task";
+const initial = extended ? demo() : seed;
+const key = pro
+  ? "expim.detail." + (extended ? "demo" : "task")
+  : "expim.concepts.1";
 import { setup, arrange } from "./layout.mjs";
 const variant = new URLSearchParams(location.search).get("v");
-const studio = !variant || variant === "studio";
+const studio = pro || !variant || variant === "studio";
 const v = studio
   ? "plus"
   : ["a", "b", "c", "plus"].includes(variant)
@@ -62,12 +70,13 @@ let items,
   metric = "profit";
 function restore() {
   const state = JSON.parse(localStorage.getItem(key) || "{}");
-  items = state.items || seed;
+  items = state.items || initial;
   rows = calculate(items);
   ids.forEach(
     (id, i) =>
       ($(id).value =
-        state.filters?.[i] ?? [rows[0].day, rows.at(-1).day, "", ""][i]),
+        state.filters?.[i] ??
+        [extended ? "2026-12-02" : rows[0].day, rows.at(-1).day, "", ""][i]),
   );
   draw();
 }
@@ -261,6 +270,22 @@ function draw() {
     }
   }
   if (studio) arrange();
+  if (pro)
+    decorate({
+      rows,
+      stock,
+      log,
+      sales,
+      from: from || rows[0].day,
+      to: until,
+      g,
+      m,
+      metric,
+      money,
+      date,
+      sum,
+      extended,
+    });
   if ($("metric")) {
     $("metric").value = metric;
     $("metric").onchange = (e) => {
@@ -286,7 +311,7 @@ function draw() {
     };
 }
 async function load(url, data) {
-  const next = url === "/reset" ? seed : [...items, data];
+  const next = url === "/reset" ? initial : [...items, data];
   const result = calculate(next);
   items = next;
   const changed = result.filter(
@@ -319,6 +344,7 @@ $("create").onclick = () => {
   $("form").reset();
   $("kind").onchange();
   $("form").elements.day.value = rows.at(-1).day;
+  $("form").dispatchEvent(new Event("input"));
   $("err").textContent = "";
   $("modal").showModal();
 };
@@ -339,11 +365,7 @@ $("form").onsubmit = async (e) => {
   }
 };
 $("reset").onclick = () => {
-  if (
-    confirm(
-      "Удалить добавленные операции и восстановить шесть исходных записей?",
-    )
-  )
+  if (confirm("Сбросить операции текущего набора до исходных данных?"))
     load("/reset", {}).catch((e) => alert(e.message));
 };
 $("filters").onchange = () => {
@@ -366,4 +388,5 @@ window.onstorage = (e) => {
     restore();
   }
 };
+if (pro) mount(extended, money);
 restore();
