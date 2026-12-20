@@ -1,6 +1,13 @@
 import { DatabaseSync } from "node:sqlite";
 import { seed, validate, calculate } from "./shared/finance.ts";
 export { seed };
+export const SUMMARY_SQL = `SELECT sku, market, COUNT(*) AS ops, SUM(qty) AS qty,
+  SUM(qty * price) AS revenue, SUM(fee + shipping + ads) AS expenses
+FROM events
+WHERE market <> ''
+GROUP BY sku, market
+ORDER BY sku, market`;
+
 export function ledger(file = ":memory:", initial = seed) {
   const db = new DatabaseSync(file);
   db.exec(`CREATE TABLE IF NOT EXISTS events(
@@ -22,6 +29,9 @@ export function ledger(file = ":memory:", initial = seed) {
   function report() {
     return calculate(db.prepare("SELECT * FROM events").all());
   }
+  function summary() {
+    return db.prepare(SUMMARY_SQL).all();
+  }
   function commit(items, reset = false) {
     db.exec("BEGIN IMMEDIATE");
     try {
@@ -35,6 +45,9 @@ export function ledger(file = ":memory:", initial = seed) {
       throw e;
     }
   }
+  function close() {
+    db.close();
+  }
   if (!report().length) commit(initial);
-  return { commit, report };
+  return { commit, report, summary, close };
 }

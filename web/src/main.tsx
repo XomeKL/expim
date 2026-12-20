@@ -120,7 +120,7 @@ function App() {
           money(r.cost!),
       );
     load(data);
-    reset(data);
+    reset(data, entry === "reset" && dataset === "demo");
     notify(
       entry === "reset"
         ? "Набор восстановлен"

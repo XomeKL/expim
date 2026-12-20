@@ -81,12 +81,15 @@ flowchart LR
 
 ### Текущая таблица и SQL-запрос (прототип)
 
-Фактическая таблица `events` находится в [ledger.mjs](ledger.mjs), общий расчёт FIFO и предпросмотр — в [shared/finance.ts](shared/finance.ts). Эквивалентный SQL-запрос:
+Фактическая таблица `events` и реальный агрегатный SQL-запрос `SUMMARY_SQL` находятся в [ledger.mjs](ledger.mjs) (эндпоинт `GET /api/{task,demo}/summary`). Распределение по партиям FIFO и предпросмотр выполняются в коде [shared/finance.ts](shared/finance.ts).
 
 ```sql
-SELECT *, qty * price AS amount, fee + shipping + ads AS expenses
+SELECT sku, market, COUNT(*) AS ops, SUM(qty) AS qty,
+  SUM(qty * price) AS revenue, SUM(fee + shipping + ads) AS expenses
 FROM events
-ORDER BY day, market <> '', id;
+WHERE market <> ''
+GROUP BY sku, market
+ORDER BY sku, market;
 ```
 
 ### Целевая модель данных (PostgreSQL)

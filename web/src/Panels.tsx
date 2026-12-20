@@ -153,7 +153,8 @@ export function Drawer({
 }
 export function McpDialog({ close }: { close: () => void }) {
   const [copied, setCopied] = useState(false);
-  const config = JSON.stringify(
+  const [tab, setTab] = useState<"json" | "toml">("json");
+  const jsonConfig = JSON.stringify(
     {
       mcpServers: {
         expim: {
@@ -165,6 +166,12 @@ export function McpDialog({ close }: { close: () => void }) {
     null,
     2,
   );
+  const tomlConfig = [
+    "[mcp_servers.expim]",
+    'command = "node"',
+    'args = ["/ПУТЬ_К_РЕПО/expim/mcp.mjs"]',
+  ].join("\n");
+  const config = tab === "json" ? jsonConfig : tomlConfig;
   const tools: [string, string][] = [
     ["get_report", "Сводка: выручка, FIFO, расходы, прибыль, остатки"],
     ["list_operations", "Журнал с фильтрами и пагинацией"],
@@ -181,8 +188,8 @@ export function McpDialog({ close }: { close: () => void }) {
   return (
     <Modal title="MCP для ИИ-ассистентов" close={close}>
       <p className="mb-3 leading-relaxed">
-        Локальный <b>read-only</b> stdio-сервер для Codex, Cursor, Claude
-        Desktop и Antigravity. Запись операций через ИИ отключена.
+        Локальный <b>read-only</b> stdio-сервер из репозитория (на этом домене
+        <code> /mcp </code> не опубликован). Запись операций через ИИ отключена.
       </p>
       <div className="bg-slate-50 rounded-lg p-3 mb-4 text-[12px] space-y-1.5">
         {tools.map(([name, desc]) => (
@@ -192,10 +199,25 @@ export function McpDialog({ close }: { close: () => void }) {
           </div>
         ))}
       </div>
-      <div className="line mb-1.5">
-        <small>Подключение (stdio, копия задания в памяти)</small>
+      <div className="line mb-2">
+        <div className="sets ml-0">
+          <button
+            type="button"
+            aria-pressed={tab === "json"}
+            onClick={() => (setTab("json"), setCopied(false))}
+          >
+            JSON · Cursor / Claude
+          </button>
+          <button
+            type="button"
+            aria-pressed={tab === "toml"}
+            onClick={() => (setTab("toml"), setCopied(false))}
+          >
+            TOML · Codex CLI
+          </button>
+        </div>
         <button type="button" className="link text-[12px]" onClick={copy}>
-          {copied ? "Скопировано" : "Копировать JSON"}
+          {copied ? "Скопировано" : "Копировать"}
         </button>
       </div>
       <pre className="bg-slate-900 text-slate-100 rounded-lg p-3 text-[12px] overflow-x-auto leading-relaxed">

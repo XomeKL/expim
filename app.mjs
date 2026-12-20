@@ -29,7 +29,8 @@ createServer(async (req, res) => {
   if (path === "/health" && req.method === "GET") {
     res.setHeader("content-type", "application/json; charset=utf-8");
     res.setHeader("cache-control", "no-store");
-    return res.end(JSON.stringify({ ok: true }));
+    const check = api.healthCheck();
+    return res.writeHead(check.ok ? 200 : 500).end(JSON.stringify(check));
   }
   if (req.url.startsWith("/api/")) return api.handle(req, res);
   const file = path === "/" ? "/index.html" : path;
