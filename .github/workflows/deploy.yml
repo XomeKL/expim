@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 5
     environment: production
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - name: Validate digest format
         env:
           DIGEST: ${{ inputs.image_digest }}
@@ -38,34 +41,4 @@ jobs:
           chmod 600 ~/.ssh/id_deploy
           PORT="${SSH_PORT:-22}"
           ssh-keyscan -p "$PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_deploy -p "$PORT" "${SSH_USER}@${SSH_HOST}" "bash -s -- '$DIGEST'" <<'EOF'
-            set -euo pipefail
-            NEW_DIGEST="$1"
-            cd /home/deploy/expim
-            PREV_DIGEST=""
-            if [ -f .env ]; then
-              PREV_DIGEST="$(grep '^EXPIM_IMAGE_DIGEST=' .env | cut -d= -f2- || true)"
-            fi
-            printf 'EXPIM_IMAGE_DIGEST=%s\n' "$NEW_DIGEST" > .env
-            docker compose -p expim config -q
-            docker compose -p expim pull expim
-            docker compose -p expim up -d --no-build expim edge
-            for i in $(seq 1 20); do
-              if curl -fsS --resolve expim.lidai.ru:8443:127.0.0.1 https://expim.lidai.ru:8443/health >/dev/null; then
-                printf '%s\n' "$PREV_DIGEST" > .prev_digest
-                KEEP_RE="^ghcr\\.io/xomekl/expim@(${NEW_DIGEST}${PREV_DIGEST:+|${PREV_DIGEST}})$"
-                docker images --digests --format '{{.Repository}}@{{.Digest}}' ghcr.io/xomekl/expim \
-                  | grep -vE "$KEEP_RE" \
-                  | xargs -r docker rmi || true
-                echo "Deployed $NEW_DIGEST"
-                exit 0
-              fi
-              sleep 1
-            done
-            echo "Health check failed, rolling back..." >&2
-            if [ -n "$PREV_DIGEST" ]; then
-              printf 'EXPIM_IMAGE_DIGEST=%s\n' "$PREV_DIGEST" > .env
-              docker compose -p expim up -d --no-build expim edge
-            fi
-            exit 1
-          EOF
+          ssh -i ~/.ssh/id_deploy -p "$PORT" "${SSH_USER}@${SSH_HOST}" "bash -s -- '$DIGEST'" < deploy/release.sh

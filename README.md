@@ -3,19 +3,23 @@
 Прототип внутренней системы управленческой аналитики для e-commerce (Ozon и Wildberries).  
 **Автор:** Александр Чупрун · [Живое демо (данные задания)](https://expim.lidai.ru:8443/?data=task) · [Синтетический набор (3 мес.)](https://expim.lidai.ru:8443/?data=demo) · [Healthcheck](https://expim.lidai.ru:8443/health)
 
-> **Честно о границах времени:** репозиторий разделяет **базовый прототип первого часа** (`server.mjs`, `ledger.mjs`, `index.html` — без зависимостей) и **расширенную версию**, добавленную отдельными коммитами после 60 минут (React 19 + TypeScript + Vite + Tailwind, общее ядро FIFO, интерактивный тур, локальный read-only MCP, изоляция сессий, Docker + Nginx TLS и CI/CD по GHCR digest). Хронология — в [docs/history.md](docs/history.md).
+[![Проверки EXPIM](https://github.com/XomeKL/expim/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/XomeKL/expim/actions/workflows/ci.yml)
 
----
+[Прототип первого часа](https://github.com/XomeKL/expim/tree/300be5b) включает базовый отчёт, расчёт FIFO, три теста и ответы на вопросы. После часа добавлены React-интерфейс, интерактивный тур, предпросмотр, локальный MCP и публичное демо. [История разработки](docs/history.md).
 
-## Быстрый обзор
+![Финансы и склад — исходная неделя, прибыль и распределение выручки](docs/dashboard.png)
+
+## Задание №2 · Работающий прототип
+
+### Быстрый обзор
 
 | Что есть | Где посмотреть |
 |---|---|
 | **Живое демо** (изолированные сессии по cookie `expim_sid`, HTTPS) | [expim.lidai.ru:8443/?data=task](https://expim.lidai.ru:8443/?data=task) |
 | **Сравнение периодов** (синтетические данные за 3 месяца) | [expim.lidai.ru:8443/?data=demo](https://expim.lidai.ru:8443/?data=demo) |
 | **Проверка расчёта за 5 шагов** | Кнопка **«Деморежим»** в шапке (работает на копии 6 операций, не меняет журнал) |
-| **MCP для ИИ-ассистентов** | Кнопка **«MCP для ИИ»** в боковом меню (готовый JSON-конфиг и список 4 read-only инструментов) |
-| **Автотесты, типы и сборка** | `npm run verify` (19 тестов, `tsc --noEmit`, `vite build`, проверка ссылок и секретов) |
+| **MCP для ИИ-ассистентов** | Кнопка **«MCP для ИИ»** в боковом меню (шаблоны JSON и TOML и список 4 read-only инструментов) |
+| **Автотесты, типы и сборка** | `npm run verify` (`tsc --noEmit`, `vite build`, проверка ссылок и имён файлов) |
 | **CI/CD** | [EXPIM checks](.github/workflows/ci.yml) (verify → Docker → GHCR → smoke-test digest) и [EXPIM deploy](.github/workflows/deploy.yml) (выкатка по digest, очистка старых образов кроме текущего и предыдущего, автооткат) |
 
 ---
@@ -37,11 +41,13 @@
 
 ```sh
 npm ci
-npm run verify   # тесты (19), проверка ссылок, tsc --noEmit, vite build
+npm run verify   # тесты, проверка ссылок, tsc --noEmit, vite build
 npm start        # http://127.0.0.1:3144/?data=task и ?data=demo
 ```
 
-Для разработки: `npm run dev`. Наборы `task` и `demo` хранятся раздельно (`react-task.sqlite`, `react-demo.sqlite`). В контейнере (`EXPIM_ISOLATE=1`) каждый посетитель получает изолированную сессию по cookie `expim_sid` (`HttpOnly; SameSite=Lax; Secure`, TTL 24 ч, лимит 100 сессий и 500 операций).
+Для разработки: `npm run dev`. Наборы `task` и `demo` хранятся раздельно (`react-task.sqlite`, `react-demo.sqlite`). Публичное демо использует временные сессии. Cookie expim_sid действует 24 часа. При превышении 100 сессий вытесняется самая давно неактивная. Лимит в 500 операций действует на каждый набор отдельно. При перезапуске контейнера журналы посетителей удаляются. Обновление страницы в активной сессии сохраняет записи.
+
+Для запуска расширения из ZIP без Git после `npm ci` выполните `npm test`, `npm run build` и `npm start`.
 
 ### Локальный MCP-сервер (read-only stdio)
 
@@ -52,14 +58,38 @@ node mcp.mjs --database ./react-task.sqlite     # существующий фа�
 
 Инструменты: `get_report`, `list_operations`, `explain_sale`, `preview_operation`. Поддерживаются фильтры, пагинация и предпросмотр без записи в БД. Подробности: [контракт MCP](docs/specs/013-mcp-local.md) и [ADR 0013](docs/adr/0013-mcp-local.md). Удалённый HTTP/SSE-транспорт с авторизацией запланирован отдельным этапом.
 
-### Архивный прототип первого часа (без зависимостей)
+После установки зависимостей выберите формат конфигурации клиента. Замените путь к файлу на абсолютный путь в вашей копии. При необходимости укажите полный путь к Node.js. Сессия на публичном сайте с локальным MCP не связана.
+
+```json
+{"mcpServers":{"expim":{"command":"node","args":["/path/to/expim/mcp.mjs"]}}}
+```
+
+```toml
+[mcp_servers.expim]
+command = "node"
+args = ["/path/to/expim/mcp.mjs"]
+```
+
+Попросите ассистента объяснить продажу №4 или оценить поступление двух единиц А по 700 ₽ от 2 декабря. Аргументы инструмента `preview_operation` для второго запроса выглядят так.
+
+```json
+{"operation":{"type":"receipt","day":"2026-12-02","sku":"А","qty":2,"price":700}}
+```
+
+Для продажи укажите `type` равным `sale` и `market` равным `Ozon` или `WB`. Цена указана за штуку, расходы fee, shipping и ads — за всю операцию в рублях. Пропущенные расходы равны нулю. Проверка протокола запускается командой `node --test mcp.test.mjs`.
+
+### Прототип первого часа без npm-зависимостей
+
+Из Git-копии создайте отдельную папку со [снимком 300be5b](https://github.com/XomeKL/expim/tree/300be5b). Понадобится Node.js 24 или 26.
 
 ```sh
-node --test
+git worktree add --detach ../expim-first-hour 300be5b
+cd ../expim-first-hour
+node --test ledger.test.mjs
 node server.mjs  # http://127.0.0.1:3141
 ```
 
----
+В архиве первого часа начните с команды запуска тестов в распакованной папке.
 
 ## Задание №1 · Архитектура и структура данных
 
@@ -183,7 +213,7 @@ erDiagram
 - Пересобирать только затронутые дни и атомарно переключать версию витрины. Цель: `p95 < 2 с` с автоматической сверкой сумм против полного пересчёта.
 
 ### 3. Стабильность, CI/CD и откаты
-- В CI ([ci.yml](.github/workflows/ci.yml)) запускаются: проверка секретов/ссылок/синтаксиса, **19 автотестов** (FIFO, дефицит, персистентность, фильтры, изоляция сессий, протокольные тесты MCP), проверка типов `tsc --noEmit`, сборка `vite build`, сборка Docker-образа, пуш в GHCR и **smoke-test** опубликованного `digest`.
+- В CI ([ci.yml](.github/workflows/ci.yml)) запускаются: проверка имён файлов, ссылок и синтаксиса, автотесты (FIFO, дефицит, персистентность, фильтры, изоляция сессий, протокольные тесты MCP), проверка типов `tsc --noEmit`, сборка `vite build`, сборка Docker-образа, пуш в GHCR и **smoke-test** опубликованного `digest`.
 - Выкладка ([deploy.yml](.github/workflows/deploy.yml)) идёт **по неизменяемому `digest`** в изолированный `/home/deploy/expim` (отдельная сеть `expim_net`, отдельный Nginx TLS на `:8443`, без влияния на другие сервисы на VPS).
 - После успешного healthcheck сохраняется `.prev_digest` и точечно удаляются старые образы `ghcr.io/xomekl/expim` (остаются текущий и предыдущий для отката). При сбое healthcheck выполняется автоматический откат.
 

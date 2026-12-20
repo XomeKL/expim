@@ -44,7 +44,9 @@ function App() {
   const [f, set] = useState<Filter>({ from: "", to: "", sku: "", market: "" });
   const [focus, select] = useState(""),
     [popup, open] = useState<Metric | "new" | "reset" | "mcp" | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const busy = loading || saving;
   const [edit, editing] = useState(false),
     [order, layout] = useState(restore);
   const [tourStep, setTourStep] = useState<number | null>(null);
@@ -101,38 +103,44 @@ function App() {
     };
   }, [dataset]);
   async function save(entry: Entry | "reset") {
-    const data = await request(dataset, entry);
-    const delta = sum(data, "profit") - sum(rows, "profit");
-    const changes = data
-      .filter(
-        (r) =>
-          r.market &&
-          rows.some((old) => old.id === r.id && old.cost !== r.cost),
-      )
-      .map(
-        (r) =>
-          date(r.day) +
-          " · " +
-          r.market +
-          " " +
-          money(rows.find((old) => old.id === r.id)!.cost!) +
-          " → " +
-          money(r.cost!),
+    if (busy || tourStep !== null) throw Error("Дождитесь окончания операции");
+    setSaving(true);
+    try {
+      const data = await request(dataset, entry);
+      const delta = sum(data, "profit") - sum(rows, "profit");
+      const changes = data
+        .filter(
+          (r) =>
+            r.market &&
+            rows.some((old) => old.id === r.id && old.cost !== r.cost),
+        )
+        .map(
+          (r) =>
+            date(r.day) +
+            " · " +
+            r.market +
+            " " +
+            money(rows.find((old) => old.id === r.id)!.cost!) +
+            " → " +
+            money(r.cost!),
+        );
+      load(data);
+      reset(data, entry === "reset" && dataset === "demo");
+      notify(
+        entry === "reset"
+          ? "Набор восстановлен"
+          : "Прибыль за всё время " +
+              (delta > 0 ? "+" : "") +
+              money(delta) +
+              (changes.length
+                ? ". Изменение себестоимости: " +
+                  changes.slice(0, 4).join(", ") +
+                  (changes.length > 4 ? " …" : "")
+                : ""),
       );
-    load(data);
-    reset(data, entry === "reset" && dataset === "demo");
-    notify(
-      entry === "reset"
-        ? "Набор восстановлен"
-        : "Прибыль за всё время " +
-            (delta > 0 ? "+" : "") +
-            money(delta) +
-            (changes.length
-              ? ". Изменение себестоимости: " +
-                changes.slice(0, 4).join(", ") +
-                (changes.length > 4 ? " …" : "")
-              : ""),
-    );
+    } finally {
+      setSaving(false);
+    }
   }
   if (error)
     return (
@@ -148,11 +156,15 @@ function App() {
   const displayFilter =
     tourStep === null
       ? f
-      : { from: "0000-01-01", to: "9999-12-31", sku: "", market: "" };
+      : {
+          from: displayRows[0].day,
+          to: displayRows.at(-1)!.day,
+          sku: "",
+          market: "",
+        };
   const report = summarize(displayRows, displayFilter);
   const { sales, lots, totals: t } = report;
-  const visibleFrom = tourStep === null ? f.from : displayRows[0].day;
-  const visibleTo = tourStep === null ? f.to : displayRows.at(-1)!.day;
+  const { from: visibleFrom, to: visibleTo } = displayFilter;
   const notes = {
     amount: sum(sales, "qty") + " шт. продано",
     cost: "Метод FIFO",
@@ -234,7 +246,11 @@ function App() {
             <Plug size={15} />
             MCP для ИИ
           </button>
-          <button className="reset" onClick={() => open("reset")}>
+          <button
+            disabled={busy}
+            className="reset"
+            onClick={() => open("reset")}
+          >
             Сбросить демо
           </button>
         </div>
@@ -271,6 +287,7 @@ function App() {
             </button>
           )}
           <button
+            disabled={busy}
             data-tour="new-operation"
             className="primary"
             onClick={() => open("new")}
@@ -279,25 +296,25 @@ function App() {
             Новая операция
           </button>
         </header>
-        <div className="filters">
+        <div className="filters" inert={tourStep !== null}>
           <div className="dates">
             <input
               aria-label="Начало периода"
               type="date"
-              value={f.from}
+              value={displayFilter.from}
               onChange={(e) => filter({ from: e.target.value })}
             />
             –
             <input
               aria-label="Конец периода"
               type="date"
-              value={f.to}
+              value={displayFilter.to}
               onChange={(e) => filter({ to: e.target.value })}
             />
           </div>
           <select
             aria-label="Товар"
-            value={f.sku}
+            value={displayFilter.sku}
             onChange={(e) => filter({ sku: e.target.value })}
           >
             <option value="">Все товары</option>
@@ -306,7 +323,7 @@ function App() {
           </select>
           <select
             aria-label="Площадка"
-            value={f.market}
+            value={displayFilter.market}
             onChange={(e) => filter({ market: e.target.value })}
           >
             <option value="">Все площадки</option>
@@ -320,9 +337,11 @@ function App() {
             {(["task", "demo"] as Dataset[]).map((d) => (
               <button
                 key={d}
-                aria-pressed={dataset === d}
+                disabled={saving}
+                aria-pressed={(tourStep === null ? dataset : "task") === d}
                 onClick={() => {
                   if (d !== dataset) {
+                    setLoading(true);
                     choose(d);
                     history.replaceState(null, "", "?data=" + d);
                   }
@@ -415,7 +434,11 @@ function App() {
             />
           </>
         )}
-        <footer>Общий склад · без налогов и общехозяйственных расходов</footer>
+        <footer>
+          {import.meta.env.PROD &&
+            "В публичном демо данные временные и могут сброситься при перезапуске сервиса. "}
+          Общий склад · без налогов и общехозяйственных расходов
+        </footer>
       </main>
       {popup === "new" ? (
         <Operation

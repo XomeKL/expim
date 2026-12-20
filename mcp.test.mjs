@@ -148,3 +148,38 @@ test("L2 · unknown SQLite is not created and writes are unavailable", async (t)
   t.after(() => client.close());
   await assert.rejects(invoke(client, "commit_operation", {}), /not found/);
 });
+
+test("Q2 · compact receipts, sales and conflicting inputs", async (t) => {
+  const c = await connect();
+  t.after(() => c.close());
+  const item = { day: "2026-12-02", sku: "А", qty: 2, price: 700 };
+  const preview = (operation) => data(c, "preview_operation", { operation });
+  for (const operation of [item, { ...item, type: "receipt" }])
+    assert.equal((await preview(operation)).after.totals.profit, 2210);
+  assert.equal(
+    (
+      await preview({
+        ...item,
+        type: "sale",
+        market: "WB",
+        day: "2026-12-08",
+        qty: 1,
+        price: 1500,
+      })
+    ).after.totals.profit,
+    2110,
+  );
+  for (const extra of [
+    { type: "sale" },
+    { type: "receipt", market: "WB" },
+    { fee: 1 },
+  ])
+    assert.equal(
+      (
+        await invoke(c, "preview_operation", {
+          operation: { ...item, ...extra },
+        })
+      ).isError,
+      true,
+    );
+});

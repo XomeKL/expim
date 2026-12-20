@@ -69,18 +69,26 @@ const filter = (p) => {
   if (f.from > f.to) throw Error("Начало периода позже окончания");
   return f;
 };
-const operation = z
-  .object({
-    day: date,
-    sku: z.enum(["А", "Б"]),
-    qty: z.number().int().min(1).max(100000),
-    price: z.number().int().min(0).max(1e7),
-    market: z.enum(["", "Ozon", "WB"]),
-    fee: z.number().int().min(0).max(1e7),
-    shipping: z.number().int().min(0).max(1e7),
-    ads: z.number().int().min(0).max(1e7),
-  })
-  .strict();
+const rubles = z.number().int().min(0).max(1e7);
+const operation = z.strictObject({
+  type: z
+    .enum(["receipt", "sale"])
+    .optional()
+    .describe(
+      "receipt — поступление, sale — продажа. По умолчанию определяется площадкой.",
+    ),
+  day: date,
+  sku: z.enum(["А", "Б"]).describe("Товар, кириллица"),
+  qty: z.number().int().min(1).max(100000).describe("Количество в штуках"),
+  price: rubles.describe("Цена одной единицы в рублях"),
+  market: z
+    .enum(["", "Ozon", "WB"])
+    .default("")
+    .describe("Для продажи обязательна площадка, для поступления пропустите"),
+  fee: rubles.default(0).describe("Комиссия за всю продажу, ₽"),
+  shipping: rubles.default(0).describe("Логистика за всю продажу, ₽"),
+  ads: rubles.default(0).describe("Реклама за всю продажу, ₽"),
+});
 const readonly = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -159,11 +167,13 @@ function createServer() {
     "preview_operation",
     {
       description:
-        "Рассчитать последствия поступления или продажи для всего журнала без сохранения.",
+        'Рассчитать последствия поступления или продажи для всего журнала без сохранения. Пример поступления: {"operation":{"type":"receipt","day":"2026-12-02","sku":"А","qty":2,"price":700}}',
       inputSchema: z.object({ operation }).strict(),
       annotations: readonly,
     },
-    safe(({ operation }) => {
+    safe(({ operation: { type, ...operation } }) => {
+      if (type && (type === "sale") !== Boolean(operation.market))
+        throw Error("Укажите площадку только для продажи");
       const rows = read(),
         p = previewOperation(rows, operation);
       return {
